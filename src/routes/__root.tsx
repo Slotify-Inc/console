@@ -1,0 +1,67 @@
+import { TanStackDevtools } from "@tanstack/react-devtools";
+import { ReactQueryDevtoolsPanel } from "@tanstack/react-query-devtools";
+import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
+import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import type { ReactNode } from "react";
+import { ThemeScript } from "@/components/layout/theme-script";
+import { ThemeSync } from "@/components/layout/theme-sync";
+import appCss from "@/styles/app.css?url";
+import type { RouterContext } from "@/types/router-context.types";
+
+export const Route = createRootRouteWithContext<RouterContext>()({
+  head: () => ({
+    meta: [
+      { charSet: "utf-8" },
+      {
+        name: "viewport",
+        content: "width=device-width, initial-scale=1, viewport-fit=cover",
+      },
+      { title: "Slotify" },
+      { name: "theme-color", content: "#111111" },
+    ],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/site.webmanifest" },
+    ],
+  }),
+  shellComponent: RootDocument,
+  component: RootLayout,
+});
+
+function RootLayout() {
+  return (
+    <>
+      <ThemeSync />
+      <Outlet />
+    </>
+  );
+}
+
+function RootDocument({ children }: { children: ReactNode }) {
+  return (
+    // ThemeScript sets the class and color-scheme of <html> before hydration.
+    <html lang="fr" suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+        <HeadContent />
+      </head>
+      <body>
+        {children}
+        <TanStackDevtools
+          config={{ position: "bottom-right" }}
+          plugins={[
+            {
+              name: "TanStack Router",
+              render: <TanStackRouterDevtoolsPanel />,
+            },
+            { name: "TanStack Query", render: <ReactQueryDevtoolsPanel /> },
+          ]}
+        />
+        <Scripts />
+      </body>
+    </html>
+  );
+}

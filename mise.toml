@@ -1,0 +1,5 @@
+[tools]
+node = "24.22.3"
+
+[tasks.dev]
+run = "pnpm run dev"

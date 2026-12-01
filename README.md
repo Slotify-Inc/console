@@ -1,0 +1,45 @@
+# slotify-console
+
+Console d'administration de Slotify, branchée sur `../slotify-api`.
+Accès réservé aux comptes `admin`.
+
+## Démarrer
+
+```bash
+mise install
+pnpm install
+mise dev   # http://localhost:5173, l'API doit tourner sur :3000
+```
+
+En dev, Vite proxifie `/api` vers `http://localhost:3000` (l'API n'a pas de CORS).
+
+## Variables
+
+| Variable       | Dev       | Rôle                       |
+| -------------- | --------- | -------------------------- |
+| `VITE_API_URL` | `/api/v1` | Préfixe des appels à l'API |
+
+## Routes
+
+| Route         | Accès  | Contenu                                          |
+| ------------- | ------ | ------------------------------------------------ |
+| `/login`      | public | Connexion (refusée aux comptes non admin)        |
+| `/`           | admin  | Tableau de bord                                  |
+| `/businesses` | admin  | Liste, création et modification d'établissements |
+
+Un compte admin se crée en passant `role` à `admin` en base, l'API n'expose pas cette action.
+
+Vérifications : `pnpm lint && pnpm typecheck && pnpm format:check && pnpm build`.
+
+Identité visuelle : `../brand`. Conventions de code : voir [AGENTS.md](AGENTS.md).
+
+## Docker
+
+```bash
+docker build -t slotify-console .
+docker run -p 8080:8080 -e API_URL=https://api.example.com slotify-console
+```
+
+Le serveur (`src/server.ts`) fait le rendu SSR et relaie `/api` vers `API_URL`, comme le proxy Vite en dev. Pour pointer vers une autre API, change `API_URL` au lancement du conteneur, sans rebuild. Ne change pas `VITE_API_URL` : la valeur est figée dans le bundle au build, et une URL absolue ferait appeler l'API directement par le navigateur, ce que l'API refuse (pas de CORS).
+
+La CI (`.github/workflows/docker.yml`) lance lint, format et typecheck, construit l'image à chaque PR et la pousse sur `ghcr.io` depuis `main` et les tags `v*`.

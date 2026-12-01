@@ -1,0 +1,193 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/inter-tight";
+@import "@fontsource-variable/geist-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: "Inter Tight Variable", "Inter Variable", system-ui, sans-serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --color-tint: var(--tint);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Slotify brand v1.0 (../brand/guidelines.html): monochrome first, violet is
+   the only accent (violet on light, lilac on dark), no gradients. */
+:root {
+  --ink: #111111;
+  --graphite: #2a2a2a;
+  --steel: #6b6b6b;
+  --ash: #a1a1a1;
+  --mist: #e6e6e6;
+  --paper: #fafafa;
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary: #6e4bff;
+  --primary-foreground: #ffffff;
+  --secondary: #f0f0f0;
+  --secondary-foreground: var(--ink);
+  --muted: #f0f0f0;
+  --muted-foreground: var(--steel);
+  --accent: #f0f0f0;
+  --accent-foreground: var(--ink);
+  --tint: #eeeaff;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: var(--mist);
+  --input: var(--mist);
+  --ring: #6e4bff;
+  --chart-1: #6e4bff;
+  --chart-2: var(--ink);
+  --chart-3: var(--steel);
+  --chart-4: var(--ash);
+  --chart-5: var(--mist);
+  --radius: 0.75rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: #6e4bff;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f0f0f0;
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--mist);
+  --sidebar-ring: #6e4bff;
+}
+
+.dark {
+  --background: var(--ink);
+  --foreground: var(--paper);
+  --card: #1b1b1b;
+  --card-foreground: var(--paper);
+  --popover: #1b1b1b;
+  --popover-foreground: var(--paper);
+  --primary: #b4a3ff;
+  --primary-foreground: var(--ink);
+  --secondary: var(--graphite);
+  --secondary-foreground: var(--paper);
+  --muted: var(--graphite);
+  --muted-foreground: var(--ash);
+  --accent: var(--graphite);
+  --accent-foreground: var(--paper);
+  --tint: rgb(180 163 255 / 14%);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: rgb(255 255 255 / 10%);
+  --input: rgb(255 255 255 / 15%);
+  --ring: #b4a3ff;
+  --chart-1: #b4a3ff;
+  --chart-2: var(--paper);
+  --chart-3: var(--ash);
+  --chart-4: var(--steel);
+  --chart-5: var(--graphite);
+  --sidebar: #161616;
+  --sidebar-foreground: var(--paper);
+  --sidebar-primary: #b4a3ff;
+  --sidebar-primary-foreground: var(--ink);
+  --sidebar-accent: var(--graphite);
+  --sidebar-accent-foreground: var(--paper);
+  --sidebar-border: rgb(255 255 255 / 10%);
+  --sidebar-ring: #b4a3ff;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans antialiased;
+  }
+  ::selection {
+    background-color: var(--tint);
+  }
+}
+
+@layer base {
+  /* Instant press feedback, on pointer-down. */
+  [data-slot="button"]:not(:disabled):active {
+    transform: scale(0.97);
+  }
+  [data-slot="button"] {
+    transition-property: color, background-color, border-color, transform;
+    transition-duration: 100ms;
+  }
+
+  /* Finger-sized targets on touch screens (44px). */
+  @media (pointer: coarse) {
+    [data-slot="button"],
+    [data-slot="input"] {
+      min-height: 2.75rem;
+    }
+    [data-slot="button"][class*="size-"] {
+      min-width: 2.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 1ms !important;
+      transition-duration: 1ms !important;
+    }
+    [data-slot="button"]:active {
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    header {
+      background-color: var(--background);
+      backdrop-filter: none;
+    }
+  }
+}
