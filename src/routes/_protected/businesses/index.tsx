@@ -8,7 +8,7 @@ import { businessesQueryOptions, useBusinesses } from "@/features/businesses/hoo
 
 export const Route = createFileRoute("/_protected/businesses/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(businessesQueryOptions()),
-  head: () => ({ meta: [{ title: "Établissements · Slotify" }] }),
+  head: () => ({ meta: [{ title: "Business · Slotify" }] }),
   component: BusinessesPage,
 });
 
@@ -18,10 +18,8 @@ function BusinessesPage() {
   return (
     <>
       <PageHeader
-        title="Établissements"
-        description={
-          businesses.length === 1 ? "1 établissement" : `${businesses.length} établissements`
-        }
+        title="Business"
+        description={`${businesses.length} business`}
         actions={
           businesses.length > 0 && (
             <BusinessFormDialog

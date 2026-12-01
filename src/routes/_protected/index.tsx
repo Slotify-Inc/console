@@ -28,7 +28,7 @@ function DashboardPage() {
       />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard
-          label="Établissements"
+          label="Business"
           value={businesses.length}
           footer={
             <Link to="/businesses" className="inline-flex items-center gap-1 hover:text-foreground">
@@ -64,7 +64,7 @@ function DashboardPage() {
               trigger={
                 <Button size="lg" className="w-full">
                   <PlusIcon data-icon="inline-start" />
-                  Nouvel établissement
+                  Nouveau business
                 </Button>
               }
             />
@@ -76,7 +76,7 @@ function DashboardPage() {
                 className: "w-full",
               })}
             >
-              Gérer les établissements
+              Gérer les business
             </Link>
           </CardContent>
         </Card>

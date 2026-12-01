@@ -11,6 +11,6 @@ export const useSaveBusiness = (id?: string) => {
   return useMutation({
     mutationFn: (input: BusinessInput) =>
       id ? updateBusiness({ id, ...input }) : createBusiness(input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: businessKeys.lists() }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: businessKeys.all }),
   });
 };

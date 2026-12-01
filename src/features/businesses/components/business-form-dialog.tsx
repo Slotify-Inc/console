@@ -39,7 +39,7 @@ export function BusinessFormDialog({ business, trigger }: BusinessFormDialogProp
       <DialogContent className="gap-5 max-sm:top-auto max-sm:bottom-0 max-sm:max-w-full max-sm:translate-y-0 max-sm:rounded-b-none max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-md max-sm:data-open:slide-in-from-bottom-10 max-sm:data-open:zoom-in-100 max-sm:data-closed:slide-out-to-bottom-10 max-sm:data-closed:zoom-out-100">
         <DialogHeader>
           <DialogTitle className="text-lg font-semibold tracking-tight">
-            {business ? "Modifier l’établissement" : "Nouvel établissement"}
+            {business ? "Modifier le business" : "Nouveau business"}
           </DialogTitle>
           <DialogDescription>
             {business ? "Les changements sont visibles immédiatement." : "Le nom doit être unique."}
@@ -69,7 +69,7 @@ function BusinessForm({ business, onDone }: { business?: Business; onDone: () =>
         if (isApiError(error, 409)) {
           form.setError(
             "name",
-            { message: "Un établissement porte déjà ce nom" },
+            { message: "Un business porte déjà ce nom" },
             { shouldFocus: true },
           );
         }

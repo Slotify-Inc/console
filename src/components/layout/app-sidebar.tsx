@@ -41,15 +41,15 @@ export function AppSidebar({ user }: { user: User }) {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Gestion</SidebarGroupLabel>
+          <SidebarGroupLabel className="mb-1">Gestion</SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu className="gap-1.5">
               {NAV_ITEMS.map((item) => (
                 <SidebarMenuItem key={item.to}>
                   <SidebarMenuButton
                     isActive={Boolean(matchRoute({ to: item.to, fuzzy: item.to !== "/" }))}
                     tooltip={item.label}
-                    className="data-active:bg-tint"
+                    className="h-10 gap-3 rounded-lg px-3 text-[0.9375rem] transition-[background-color,color,width,height,padding] duration-150 data-active:bg-tint data-active:text-foreground [&_svg]:size-[1.125rem]"
                     render={<Link to={item.to} onClick={() => setOpenMobile(false)} />}
                   >
                     <item.icon />

@@ -20,7 +20,7 @@ export function BusinessOverviewCard({ businesses }: { businesses: readonly Busi
     <Card className="rounded-2xl">
       <CardHeader>
         <CardTitle className="font-heading text-base font-semibold tracking-tight">
-          Établissements
+          Business
         </CardTitle>
         <CardDescription>
           {businesses.length > PREVIEW_SIZE
@@ -36,15 +36,19 @@ export function BusinessOverviewCard({ businesses }: { businesses: readonly Busi
       </CardHeader>
       <CardContent>
         {preview.length === 0 ? (
-          <p className="py-6 text-center text-muted-foreground">
-            Aucun établissement pour l’instant.
-          </p>
+          <p className="py-6 text-center text-muted-foreground">Aucun business pour l’instant.</p>
         ) : (
           <ul className="divide-y">
             {preview.map((business) => (
-              <li key={business.id} className="flex flex-col gap-0.5 py-3 first:pt-0 last:pb-0">
-                <span className="truncate font-medium">{business.name}</span>
-                <span className="truncate text-muted-foreground">{business.description}</span>
+              <li key={business.id} className="py-1 first:pt-0 last:pb-0">
+                <Link
+                  to="/businesses/$id"
+                  params={{ id: business.id }}
+                  className="-mx-2 flex flex-col gap-0.5 rounded-lg px-2 py-2 transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted active:bg-muted"
+                >
+                  <span className="truncate font-medium">{business.name}</span>
+                  <span className="truncate text-muted-foreground">{business.description}</span>
+                </Link>
               </li>
             ))}
           </ul>
