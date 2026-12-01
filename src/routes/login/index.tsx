@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Logo } from "@/components/brand/logo";
+import { ThemeToggle } from "@/components/common/theme-toggle";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { meQueryOptions } from "@/features/auth/hooks/use-me";
 import { authSearchSchema } from "@/features/auth/schemas/auth-search.schema";
@@ -22,7 +23,10 @@ function LoginPage() {
   const navigate = Route.useNavigate();
 
   return (
-    <main className="flex min-h-svh items-center justify-center px-4 py-12">
+    <main className="relative flex min-h-svh items-center justify-center px-4 py-12">
+      <div className="absolute top-4 right-4">
+        <ThemeToggle />
+      </div>
       <div className="flex w-full max-w-sm flex-col gap-8">
         <div className="flex flex-col items-center gap-4 text-center">
           <h1>
