@@ -7,6 +7,9 @@ import { ThemeScript } from "@/components/layout/theme-script";
 import { ThemeSync } from "@/components/layout/theme-sync";
 import appCss from "@/styles/app.css?url";
 import type { RouterContext } from "@/types/router-context.types";
+import { env } from "@/lib/env";
+
+const DESCRIPTION = "Console d’administration de Slotify, réservée à l’équipe.";
 
 export const Route = createRootRouteWithContext<RouterContext>()({
   head: () => ({
@@ -18,6 +21,18 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       },
       { title: "Slotify" },
       { name: "theme-color", content: "#111111" },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Slotify" },
+      { property: "og:title", content: "Slotify · Console d’administration" },
+      { property: "og:description", content: DESCRIPTION },
+      { property: "og:url", content: env.VITE_SITE_URL },
+      { property: "og:image", content: `${env.VITE_SITE_URL}/og-image.png` },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "Logo Slotify, console d’administration" },
+      { property: "og:locale", content: "fr_FR" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

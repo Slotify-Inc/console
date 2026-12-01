@@ -15,9 +15,10 @@ En dev, Vite proxifie `/api` vers `http://localhost:3000` (l'API n'a pas de CORS
 
 ## Variables
 
-| Variable       | Dev       | Rôle                       |
-| -------------- | --------- | -------------------------- |
-| `VITE_API_URL` | `/api/v1` | Préfixe des appels à l'API |
+| Variable        | Dev                                    | Rôle                                                        |
+| --------------- | -------------------------------------- | ----------------------------------------------------------- |
+| `VITE_API_URL`  | `/api/v1`                              | Préfixe des appels à l'API                                  |
+| `VITE_SITE_URL` | `https://slotify-console.arekkusu.dev` | URL publique, pour l'image des aperçus de lien (`og:image`) |
 
 ## Routes
 
