@@ -1,4 +1,5 @@
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
+import { toast } from "sonner";
 import { Schema } from "effect";
 import { useState } from "react";
 import type { ReactElement } from "react";
@@ -64,7 +65,10 @@ function BusinessForm({ business, onDone }: { business?: Business; onDone: () =>
 
   const onSubmit = form.handleSubmit((input) =>
     saveBusiness.mutate(input, {
-      onSuccess: onDone,
+      onSuccess: (saved) => {
+        toast.success(business ? "Business modifié" : "Business créé", { description: saved.name });
+        onDone();
+      },
       onError: (error) => {
         if (isApiError(error, 409)) {
           form.setError(

@@ -5,6 +5,7 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import type { ReactNode } from "react";
 import { ThemeScript } from "@/components/layout/theme-script";
 import { ThemeSync } from "@/components/layout/theme-sync";
+import { Toaster } from "@/components/ui/sonner";
 import appCss from "@/styles/app.css?url";
 import type { RouterContext } from "@/types/router-context.types";
 import { env } from "@/lib/env";
@@ -51,6 +52,7 @@ function RootLayout() {
     <>
       <ThemeSync />
       <Outlet />
+      <Toaster position="bottom-right" />
     </>
   );
 }

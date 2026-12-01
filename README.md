@@ -22,12 +22,12 @@ En dev, Vite proxifie `/api` vers `http://localhost:3000` (l'API n'a pas de CORS
 
 ## Routes
 
-| Route             | Accès  | Contenu                                                           |
-| ----------------- | ------ | ----------------------------------------------------------------- |
-| `/login`          | public | Connexion (refusée aux comptes non admin)                         |
-| `/`               | admin  | Tableau de bord                                                   |
-| `/businesses`     | admin  | Liste et création des business                                    |
-| `/businesses/$id` | admin  | Détail d'un business : infos, modification, prestations (à venir) |
+| Route             | Accès  | Contenu                                                                        |
+| ----------------- | ------ | ------------------------------------------------------------------------------ |
+| `/login`          | public | Connexion (refusée aux comptes non admin)                                      |
+| `/`               | admin  | Tableau de bord                                                                |
+| `/businesses`     | admin  | Liste et création des business                                                 |
+| `/businesses/$id` | admin  | Détail d'un business : infos, modification, suppression, prestations (à venir) |
 
 Un compte admin se crée en passant `role` à `admin` en base, l'API n'expose pas cette action.
 

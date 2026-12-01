@@ -3,6 +3,7 @@ import { ChevronLeftIcon, PencilIcon } from "lucide-react";
 import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { DeleteBusinessDialog } from "@/features/businesses/components/delete-business-dialog";
 import { BusinessFormDialog } from "@/features/businesses/components/business-form-dialog";
 import { businessQueryOptions, useBusiness } from "@/features/businesses/hooks/use-business";
 import { isApiError } from "@/lib/api/api-error";
@@ -40,15 +41,18 @@ function BusinessPage() {
         title={business.name}
         description={business.description}
         actions={
-          <BusinessFormDialog
-            business={business}
-            trigger={
-              <Button variant="outline" size="lg">
-                <PencilIcon data-icon="inline-start" />
-                Modifier
-              </Button>
-            }
-          />
+          <div className="flex gap-2">
+            <DeleteBusinessDialog business={business} />
+            <BusinessFormDialog
+              business={business}
+              trigger={
+                <Button variant="outline" size="lg">
+                  <PencilIcon data-icon="inline-start" />
+                  Modifier
+                </Button>
+              }
+            />
+          </div>
         }
       />
       <section aria-labelledby="services-title" className="flex flex-col gap-3">

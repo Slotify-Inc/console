@@ -56,4 +56,5 @@ export const api = {
   get: createMethod("GET"),
   post: createMethod("POST"),
   patch: createMethod("PATCH"),
+  delete: createMethod("DELETE"),
 };
