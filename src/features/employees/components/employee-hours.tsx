@@ -32,7 +32,7 @@ export function EmployeeHours({ business, employee, onDone }: EmployeeHoursProps
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex min-h-0 flex-col gap-5">
       <Field orientation="horizontal">
         <Switch
           id="follow-business"

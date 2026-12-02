@@ -113,9 +113,9 @@ export function OpeningHoursEditor({
   );
 
   return (
-    <form onSubmit={onSubmit} noValidate>
-      <Card className="gap-0 rounded-2xl py-0">
-        <CardContent className="flex flex-col divide-y px-0">
+    <form onSubmit={onSubmit} noValidate className="flex max-h-full min-h-0 flex-col">
+      <Card className="min-h-0 gap-0 rounded-2xl py-0">
+        <CardContent className="flex min-h-0 flex-col divide-y overflow-y-auto overscroll-contain px-0">
           {DAYS.map((label, day) => (
             <Controller
               key={label}
@@ -213,7 +213,7 @@ export function OpeningHoursEditor({
           ))}
         </CardContent>
 
-        <CardFooter className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3.5 sm:px-6">
+        <CardFooter className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t px-4 py-3.5 sm:px-6">
           <p className="text-sm text-muted-foreground">{note}</p>
           <div className="flex gap-2">
             <Button type="button" variant="outline" disabled={!isDirty || pending} onClick={reset}>

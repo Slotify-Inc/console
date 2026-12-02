@@ -1,0 +1,140 @@
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { BusinessLite } from "@/features/businesses/types/business.types";
+import type { Employee } from "@/features/employees/types/employee.types";
+import { MemberAvatar } from "@/features/planning/components/member-avatar";
+import { PlanningBusinessSelect } from "@/features/planning/components/planning-business-select";
+import type { PlanningView } from "@/features/planning/schemas/planning-search.schema";
+
+type PlanningToolbarProps = {
+  businesses: readonly BusinessLite[];
+  businessId: string;
+  onBusinessChange: (id: string) => void;
+  view: PlanningView;
+  onViewChange: ((view: PlanningView) => void) | undefined;
+  label: string;
+  shortLabel: string;
+  isToday: boolean;
+  onPrevious: () => void;
+  onToday: () => void;
+  onNext: () => void;
+  employees: readonly Employee[];
+  selectedIds: readonly string[];
+  onSelectionChange: (ids: readonly string[] | undefined) => void;
+};
+
+const CHIP =
+  "shrink-0 rounded-full aria-pressed:border-transparent aria-pressed:bg-tint aria-pressed:font-medium aria-pressed:hover:bg-tint";
+
+export function PlanningToolbar({
+  businesses,
+  businessId,
+  onBusinessChange,
+  view,
+  onViewChange,
+  label,
+  shortLabel,
+  isToday,
+  onPrevious,
+  onToday,
+  onNext,
+  employees,
+  selectedIds,
+  onSelectionChange,
+}: PlanningToolbarProps) {
+  const allSelected = selectedIds.length === 0;
+  const step = view === "jour" ? "Jour" : "Semaine";
+
+  const toggle = (id: string) => {
+    const next = selectedIds.includes(id)
+      ? selectedIds.filter((other) => other !== id)
+      : [...selectedIds, id];
+    onSelectionChange(next.length === 0 ? undefined : next);
+  };
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="flex items-center rounded-lg border p-0.5">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`${step} précédent${view === "semaine" ? "e" : ""}`}
+            onClick={onPrevious}
+          >
+            <ChevronLeftIcon />
+          </Button>
+          <Button variant="ghost" disabled={isToday} onClick={onToday}>
+            Aujourd'hui
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`${step} suivant${view === "semaine" ? "e" : ""}`}
+            onClick={onNext}
+          >
+            <ChevronRightIcon />
+          </Button>
+        </div>
+
+        <h2
+          aria-live="polite"
+          className="min-w-0 flex-1 truncate font-heading text-xl font-semibold tracking-tight first-letter:uppercase"
+        >
+          <span className="sm:hidden">{shortLabel}</span>
+          <span className="max-sm:hidden">{label}</span>
+        </h2>
+
+        <div className="flex items-center gap-2 max-sm:order-first max-sm:w-full">
+          {onViewChange && (
+            <Tabs value={view} onValueChange={onViewChange}>
+              <TabsList>
+                <TabsTrigger value="jour">Jour</TabsTrigger>
+                <TabsTrigger value="semaine">Semaine</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          )}
+          {businesses.length > 1 && (
+            <PlanningBusinessSelect
+              businesses={businesses}
+              value={businessId}
+              onChange={onBusinessChange}
+            />
+          )}
+        </div>
+      </div>
+
+      {employees.length > 1 && (
+        <div
+          role="group"
+          aria-label="Membres affichés"
+          className="-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-2 overflow-x-auto overscroll-x-contain px-4 sm:mx-0 sm:flex-wrap sm:px-0"
+        >
+          <Button
+            variant="outline"
+            size="sm"
+            aria-pressed={allSelected}
+            className={`${CHIP} snap-start`}
+            onClick={() => onSelectionChange(undefined)}
+          >
+            Toute l'équipe
+          </Button>
+          {employees.map((employee) => (
+            <Button
+              key={employee.id}
+              variant="outline"
+              size="sm"
+              aria-pressed={selectedIds.includes(employee.id)}
+              className={`${CHIP} snap-start pl-0.5`}
+              onClick={() => toggle(employee.id)}
+            >
+              <MemberAvatar employee={employee} className="size-6 text-[0.6rem]" />
+              {employee.name}
+            </Button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

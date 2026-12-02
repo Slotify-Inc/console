@@ -1,3 +1,4 @@
+import { VIEWPORT_PAGE } from "@/components/layout/app-shell";
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { ChevronLeftIcon } from "lucide-react";
 import { PageHeader } from "@/components/common/page-header";
@@ -44,10 +45,14 @@ function BusinessPage() {
   const { data: business } = useBusiness(id);
 
   return (
-    <>
+    <div className={tab === "horaires" ? VIEWPORT_PAGE : undefined}>
       <Link
         to="/businesses"
-        className={buttonVariants({ variant: "ghost", size: "sm", className: "-ml-2 mb-3" })}
+        className={buttonVariants({
+          variant: "ghost",
+          size: "sm",
+          className: "-ml-2 mb-3 self-start",
+        })}
       >
         <ChevronLeftIcon data-icon="inline-start" />
         Business
@@ -58,7 +63,7 @@ function BusinessPage() {
         onValueChange={(value: BusinessTab) =>
           navigate({ search: { tab: value }, replace: true, resetScroll: false })
         }
-        className="gap-6"
+        className="min-h-0 flex-1 gap-6"
       >
         <TabsList variant="line" className="w-full justify-start border-b pb-1">
           <TabsTrigger value="horaires" className="flex-none">
@@ -74,7 +79,7 @@ function BusinessPage() {
             Paramètres
           </TabsTrigger>
         </TabsList>
-        <TabsContent value="horaires">
+        <TabsContent value="horaires" className="flex min-h-0 flex-col">
           <OpeningHoursForm business={business} />
         </TabsContent>
         <TabsContent value="prestations">
@@ -87,6 +92,6 @@ function BusinessPage() {
           <BusinessSettingsPanel business={business} />
         </TabsContent>
       </Tabs>
-    </>
+    </div>
   );
 }

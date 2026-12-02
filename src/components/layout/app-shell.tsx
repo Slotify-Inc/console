@@ -8,6 +8,9 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/s
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { User } from "@/features/auth/types/auth.types";
 
+export const VIEWPORT_PAGE =
+  "flex h-[calc(100dvh-3.5rem-1.5rem-max(1.5rem,env(safe-area-inset-bottom)))] min-h-[32rem] flex-col md:h-[calc(100dvh-3.5rem-4rem)]";
+
 export function AppShell({ user, children }: { user: User; children: ReactNode }) {
   return (
     <TooltipProvider>

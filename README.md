@@ -28,6 +28,7 @@ En dev, Vite proxifie `/api` vers `http://localhost:3000` (l'API n'a pas de CORS
 | `/`               | admin  | Tableau de bord                                                                                                                                                                                                                                                           |
 | `/businesses`     | admin  | Liste et création des business                                                                                                                                                                                                                                            |
 | `/businesses/$id` | admin  | Détail d'un business en onglets (`?tab=horaires\|prestations\|equipe\|parametres`) : horaires et pas des créneaux, prestations regroupées par catégories, réordonnables par glisser-déposer, équipe (couleur, prestations, horaires propres), modification et suppression |
+| `/planning`       | admin  | Planning de l'équipe d'un business (`?business=&view=jour\|semaine&date=AAAA-MM-JJ&employees=[...]`) : une colonne par membre, heures et jours non travaillés grisés                                                                                                      |
 
 Un compte admin se crée en passant `role` à `admin` en base, l'API n'expose pas cette action.
 

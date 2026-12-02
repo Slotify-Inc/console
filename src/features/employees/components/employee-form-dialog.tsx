@@ -54,7 +54,7 @@ export function EmployeeFormDialog({
       <DialogContent
         className={cn(
           "max-h-[calc(100dvh-2rem)] gap-5 overflow-y-auto max-sm:top-auto max-sm:bottom-0 max-sm:max-w-full max-sm:translate-y-0 max-sm:rounded-b-none max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] max-sm:data-open:slide-in-from-bottom-10 max-sm:data-open:zoom-in-100 max-sm:data-closed:slide-out-to-bottom-10 max-sm:data-closed:zoom-out-100",
-          hours ? "sm:max-w-2xl" : "sm:max-w-md",
+          hours ? "flex flex-col overflow-hidden sm:max-w-2xl" : "sm:max-w-md",
         )}
       >
         {hours ? (
