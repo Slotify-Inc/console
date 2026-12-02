@@ -10,7 +10,7 @@ const dayError = (ranges: readonly (typeof timeRangeSchema.Type)[]) => {
     if (toMinutes(range.start) >= toMinutes(range.end)) return "La fin doit être après le début";
     const previous = ranges[i - 1];
     if (previous && toMinutes(previous.end) > toMinutes(range.start))
-      return "Les plages se chevauchent ou ne sont pas dans l'ordre";
+      return "Les plages se chevauchent";
   }
   return true;
 };

@@ -26,6 +26,11 @@ const nextRange = (ranges: readonly TimeRange[]): TimeRange | undefined => {
   return { start: toTime(start), end: toTime(start + 60) };
 };
 
+const fitEnd = (range: TimeRange): TimeRange =>
+  toMinutes(range.start) < toMinutes(range.end)
+    ? range
+    : { ...range, end: toTime(Math.min(toMinutes(range.start) + 60, LAST_MINUTE)) };
+
 export function OpeningHoursForm({ business }: { business: Business }) {
   const saveSettings = useSaveBusinessSettings(business.id);
   const form = useForm({
@@ -76,7 +81,9 @@ export function OpeningHoursForm({ business }: { business: Business }) {
                 const switchId = `day-${day}`;
                 const setRange = (index: number, patch: Partial<TimeRange>) =>
                   field.onChange(
-                    ranges.map((range, i) => (i === index ? { ...range, ...patch } : range)),
+                    ranges
+                      .map((range, i) => (i === index ? fitEnd({ ...range, ...patch }) : range))
+                      .sort((a, b) => a.start.localeCompare(b.start)),
                   );
 
                 return (
