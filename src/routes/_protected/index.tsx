@@ -1,86 +1,80 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRightIcon, PlusIcon } from "lucide-react";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { PlusIcon } from "lucide-react";
+import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
-import { StatCard } from "@/components/common/stat-card";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { bookingsQueryOptions } from "@/features/bookings/hooks/use-bookings";
 import { BusinessFormDialog } from "@/features/businesses/components/business-form-dialog";
-import { BusinessOverviewCard } from "@/features/businesses/components/business-overview-card";
+import { businessQueryOptions } from "@/features/businesses/hooks/use-business";
 import { businessesQueryOptions, useBusinesses } from "@/features/businesses/hooks/use-businesses";
-
-const timeFormat = new Intl.DateTimeFormat("fr-FR", { timeStyle: "short" });
+import { catalogQueryOptions } from "@/features/catalog/hooks/use-catalog";
+import { customersQueryOptions } from "@/features/customers/hooks/use-customers";
+import { DashboardBoard } from "@/features/dashboard/components/dashboard-board";
+import { dashboardSearchSchema } from "@/features/dashboard/schemas/dashboard-search.schema";
+import { ALL_CUSTOMERS, dashboardRange } from "@/features/dashboard/utils/dashboard.utils";
+import { employeesQueryOptions } from "@/features/employees/hooks/use-employees";
+import { todayIn } from "@/features/planning/utils/planning.utils";
+import { isApiError } from "@/lib/api/api-error";
 
 export const Route = createFileRoute("/_protected/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(businessesQueryOptions()),
+  validateSearch: dashboardSearchSchema,
+  loaderDeps: ({ search }) => ({ business: search.business }),
+  loader: async ({ context: { queryClient }, deps }) => {
+    const businesses = await queryClient.ensureQueryData(businessesQueryOptions());
+    const id = deps.business ?? businesses[0]?.id;
+    if (!id) return;
+    try {
+      const [business] = await Promise.all([
+        queryClient.ensureQueryData(businessQueryOptions(id)),
+        queryClient.ensureQueryData(employeesQueryOptions(id)),
+        queryClient.ensureQueryData(catalogQueryOptions(id)),
+        queryClient.ensureQueryData(customersQueryOptions(id, ALL_CUSTOMERS)),
+      ]);
+      const { from, to } = dashboardRange(todayIn(business.timezone));
+      await queryClient.ensureQueryData(bookingsQueryOptions(id, from, to));
+    } catch (error) {
+      if (isApiError(error, 404) || isApiError(error, 400)) throw notFound();
+      throw error;
+    }
+  },
   head: () => ({ meta: [{ title: "Tableau de bord · Slotify" }] }),
   component: DashboardPage,
 });
 
 function DashboardPage() {
-  const { user, sessionExpiresAt } = Route.useRouteContext();
+  const { user } = Route.useRouteContext();
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
   const { data: businesses } = useBusinesses();
+  const businessId = search.business ?? businesses[0]?.id;
 
   return (
     <>
-      <PageHeader
-        title={`Bonjour, ${user.firstName}`}
-        description="Vue d’ensemble de la plateforme."
-      />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <StatCard
-          label="Business"
-          value={businesses.length}
-          footer={
-            <Link to="/businesses" className="inline-flex items-center gap-1 hover:text-foreground">
-              Gérer
-              <ArrowRightIcon className="size-3.5" />
-            </Link>
+      <PageHeader title={`Bonjour, ${user.firstName}`} description="L’activité de vos business." />
+      {businessId ? (
+        <DashboardBoard
+          businesses={businesses}
+          businessId={businessId}
+          onBusinessChange={(business) =>
+            navigate({ search: { business }, replace: true, resetScroll: false })
           }
         />
-        <StatCard
-          label="Session active jusqu’à"
-          value={sessionExpiresAt ? timeFormat.format(sessionExpiresAt) : "—"}
-          footer="Reconnexion requise ensuite"
-        />
-        <StatCard
-          label="Accès"
-          value={<span className="font-heading">Administrateur</span>}
-          footer={<span className="truncate">{user.email}</span>}
-        />
-      </div>
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <BusinessOverviewCard businesses={businesses} />
-        </div>
-        <Card className="rounded-2xl">
-          <CardHeader>
-            <CardTitle className="font-heading text-base font-semibold tracking-tight">
-              Actions rapides
-            </CardTitle>
-            <CardDescription>Les tâches courantes.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2">
+      ) : (
+        <EmptyState
+          title="Aucun business"
+          description="Créez un business pour suivre son activité ici."
+          action={
             <BusinessFormDialog
               trigger={
-                <Button size="lg" className="w-full">
+                <Button>
                   <PlusIcon data-icon="inline-start" />
                   Nouveau business
                 </Button>
               }
             />
-            <Link
-              to="/businesses"
-              className={buttonVariants({
-                variant: "outline",
-                size: "lg",
-                className: "w-full",
-              })}
-            >
-              Gérer les business
-            </Link>
-          </CardContent>
-        </Card>
-      </div>
+          }
+        />
+      )}
     </>
   );
 }
