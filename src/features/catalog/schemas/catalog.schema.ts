@@ -8,6 +8,7 @@ export const serviceSchema = Schema.Struct({
   durationMinutes: Schema.Number,
   priceCents: Schema.Number,
   visible: Schema.Boolean,
+  bookable: Schema.Boolean,
 });
 
 export const serviceCategorySchema = Schema.Struct({ id: Schema.String, name: Schema.String });
@@ -37,4 +38,5 @@ export const serviceFormSchema = Schema.Struct({
   ),
   description: Schema.Trim.check(Schema.isMaxLength(500, { message: "500 caractères maximum" })),
   visible: Schema.Boolean,
+  bookable: Schema.Boolean,
 });

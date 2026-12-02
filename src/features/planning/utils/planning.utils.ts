@@ -74,3 +74,42 @@ export const initials = (name: string) =>
     .map((word) => word.charAt(0))
     .join("")
     .toUpperCase();
+
+const zonedFormats = new Map<string, Intl.DateTimeFormat>();
+
+export const toZoned = (iso: string, timeZone: string) => {
+  let format = zonedFormats.get(timeZone);
+  if (!format) {
+    format = new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    });
+    zonedFormats.set(timeZone, format);
+  }
+  const parts = Object.fromEntries(
+    format.formatToParts(new Date(iso)).map((part) => [part.type, part.value]),
+  );
+  return {
+    date: `${parts.year}-${parts.month}-${parts.day}`,
+    minutes: Number(parts.hour) * 60 + Number(parts.minute),
+  };
+};
+
+export const intervalOn = (
+  range: { startsAt: string; endsAt: string },
+  date: string,
+  timeZone: string,
+): Interval | undefined => {
+  const start = toZoned(range.startsAt, timeZone);
+  const end = toZoned(range.endsAt, timeZone);
+  if (start.date > date || end.date < date || (end.date === date && end.minutes === 0)) return;
+  return {
+    start: start.date < date ? 0 : start.minutes,
+    end: end.date > date ? 24 * 60 : end.minutes,
+  };
+};

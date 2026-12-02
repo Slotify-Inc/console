@@ -73,7 +73,7 @@ function BusinessPage() {
             Prestations
           </TabsTrigger>
           <TabsTrigger value="equipe" className="flex-none">
-            Équipe
+            Associés
           </TabsTrigger>
           <TabsTrigger value="parametres" className="flex-none">
             Paramètres

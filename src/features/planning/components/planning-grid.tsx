@@ -1,5 +1,6 @@
 import { cn } from "cn";
 import { useEffect, useRef, useState } from "react";
+import type { Booking, BookingDraft } from "@/features/bookings/types/booking.types";
 import type { OpeningHours } from "@/features/businesses/types/business.types";
 import type { Employee } from "@/features/employees/types/employee.types";
 import { MemberAvatar } from "@/features/planning/components/member-avatar";
@@ -7,6 +8,7 @@ import type { PlanningView } from "@/features/planning/schemas/planning-search.s
 import {
   formatDate,
   formatTime,
+  intervalOn,
   nowMinutesIn,
   visibleHours,
   weekdayIndex,
@@ -28,6 +30,16 @@ type PlanningGridProps = {
   dates: readonly string[];
   today: string;
   view: PlanningView;
+  bookings: readonly Booking[];
+  serviceNames: ReadonlyMap<string, string>;
+  onSlotClick: (draft: BookingDraft) => void;
+  onBookingClick: (booking: Booking) => void;
+};
+
+const BLOCK = {
+  backgroundColor: "color-mix(in oklab, var(--foreground) 8%, var(--background))",
+  backgroundImage:
+    "repeating-linear-gradient(135deg, color-mix(in oklab, var(--foreground) 14%, transparent) 0 1px, transparent 1px 6px)",
 };
 
 function useNow(timeZone: string) {
@@ -46,6 +58,10 @@ export function PlanningGrid({
   dates,
   today,
   view,
+  bookings,
+  serviceNames,
+  onSlotClick,
+  onBookingClick,
 }: PlanningGridProps) {
   const { from, to } = visibleHours(openingHours);
   const hours = Array.from({ length: to - from }, (_, i) => from + i);
@@ -55,6 +71,14 @@ export function PlanningGrid({
       date,
       employee,
       intervals: workingIntervals(openingHours, employee, date),
+      items: bookings.flatMap((booking) => {
+        if (booking.employeeId !== employee.id) return [];
+        const interval = intervalOn(booking, date, timeZone);
+        if (!interval) return [];
+        const start = Math.max(interval.start, from * 60);
+        const end = Math.min(interval.end, to * 60);
+        return start < end ? [{ booking, interval, start, end }] : [];
+      }),
     })),
   );
   const compact = view === "semaine" && employees.length > 1;
@@ -185,7 +209,7 @@ export function PlanningGrid({
           )}
         </div>
 
-        {columns.map(({ date, employee, intervals }, i) => (
+        {columns.map(({ date, employee, intervals, items }, i) => (
           <div
             key={`${date}-${employee.id}`}
             className={cn("relative", separated(i) && "border-l")}
@@ -214,6 +238,79 @@ export function PlanningGrid({
                 )}
               </div>
             ))}
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-hidden
+              className="absolute inset-0 cursor-cell"
+              onClick={(event) => {
+                const offset = event.clientY - event.currentTarget.getBoundingClientRect().top;
+                const minutes = from * 60 + Math.floor((offset / HOUR_HEIGHT) * 4) * 15;
+                onSlotClick({
+                  employeeId: employee.id,
+                  date,
+                  time: formatTime(Math.min(minutes, 23 * 60 + 45)),
+                });
+              }}
+            />
+            {items.map(({ booking, interval, start, end }) => {
+              const isAppointment = booking.kind === "appointment";
+              const allDay = interval.end - interval.start >= 24 * 60;
+              const title = isAppointment
+                ? (booking.customerName ?? "Client")
+                : booking.note || (allDay ? "Journée bloquée" : "Pause");
+              const service = booking.serviceId ? serviceNames.get(booking.serviceId) : undefined;
+              const range = allDay
+                ? "Toute la journée"
+                : `${formatTime(interval.start)} – ${formatTime(interval.end % (24 * 60))}`;
+              const short = y(end) - y(start) < 36;
+              return (
+                <button
+                  key={booking.id}
+                  type="button"
+                  title={[title, service, range].filter(Boolean).join(" · ")}
+                  className={cn(
+                    "absolute inset-x-0.5 z-[5] flex min-h-3 flex-col overflow-hidden rounded-md border text-left text-xs leading-tight outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    compact
+                      ? "p-0.5"
+                      : short
+                        ? "flex-row items-center gap-1.5 px-1.5"
+                        : "px-1.5 py-1",
+                    !isAppointment && "text-muted-foreground",
+                  )}
+                  style={{
+                    top: y(start) + 1,
+                    height: y(end) - y(start) - 2,
+                    ...(isAppointment
+                      ? {
+                          borderColor: `color-mix(in oklab, ${employee.color} 45%, transparent)`,
+                          borderLeft: `3px solid ${employee.color}`,
+                          backgroundColor: `color-mix(in oklab, ${employee.color} 14%, var(--background))`,
+                        }
+                      : BLOCK),
+                  }}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onBookingClick(booking);
+                  }}
+                >
+                  {!compact && (
+                    <>
+                      <span className="truncate font-medium">{title}</span>
+                      {!allDay && (
+                        <span className="truncate font-mono text-[0.65rem] tabular-nums opacity-80">
+                          {range}
+                        </span>
+                      )}
+                      {service && !short && (
+                        <span className="truncate text-[0.7rem] opacity-80">{service}</span>
+                      )}
+                    </>
+                  )}
+                  {compact && <span className="sr-only">{title}</span>}
+                </button>
+              );
+            })}
             {date === today && nowTop !== undefined && (
               <div
                 aria-hidden

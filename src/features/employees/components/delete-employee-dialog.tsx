@@ -44,7 +44,7 @@ export function DeleteEmployeeDialog({
           <AlertDialogTitle>Supprimer « {employee.name} » ?</AlertDialogTitle>
           <AlertDialogDescription>
             Ses rendez-vous seront aussi supprimés, y compris les passés. Pour garder l'historique,
-            désactivez plutôt ce membre. Cette action est irréversible.
+            désactivez plutôt cet associé. Cette action est irréversible.
           </AlertDialogDescription>
         </AlertDialogHeader>
         {deleteEmployee.isError && <FieldError>{getErrorMessage(deleteEmployee.error)}</FieldError>}
@@ -56,7 +56,7 @@ export function DeleteEmployeeDialog({
             onClick={() =>
               deleteEmployee.mutate(undefined, {
                 onSuccess: () => {
-                  toast.success("Membre supprimé", { description: employee.name });
+                  toast.success("Associé supprimé", { description: employee.name });
                   onDeleted();
                 },
               })

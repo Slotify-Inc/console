@@ -26,7 +26,11 @@ export function ServiceRow({ service, handle, onEdit }: ServiceRowProps) {
             <span className={cn("truncate text-sm", !service.visible && "text-muted-foreground")}>
               {service.name}
             </span>
-            {!service.visible && <Badge variant="outline">Masquée</Badge>}
+            {!service.visible ? (
+              <Badge variant="outline">Masquée</Badge>
+            ) : (
+              !service.bookable && <Badge variant="outline">Sur demande</Badge>
+            )}
           </span>
           <span className="truncate text-xs text-muted-foreground">
             <span className="font-mono tabular-nums sm:hidden">{duration}</span>

@@ -12,7 +12,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -91,6 +98,7 @@ function ServiceForm({ businessId, categories, service, categoryId, onDone }: Se
       price: service ? toPriceInput(service.priceCents) : "",
       description: service?.description ?? "",
       visible: service?.visible ?? true,
+      bookable: service?.bookable ?? true,
     },
   });
 
@@ -258,6 +266,24 @@ function ServiceForm({ businessId, categories, service, categoryId, onDone }: Se
                 onCheckedChange={field.onChange}
               />
               <FieldLabel htmlFor={field.name}>Visible par les clients</FieldLabel>
+            </Field>
+          )}
+        />
+        <Controller
+          name="bookable"
+          control={form.control}
+          render={({ field }) => (
+            <Field orientation="horizontal">
+              <Switch
+                id={field.name}
+                className="data-checked:bg-foreground"
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              />
+              <FieldContent>
+                <FieldLabel htmlFor={field.name}>Réservable par les clients</FieldLabel>
+                <FieldDescription>Sinon, elle se réserve en contactant le salon.</FieldDescription>
+              </FieldContent>
             </Field>
           )}
         />

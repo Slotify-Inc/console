@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
 import { businessQueryOptions } from "@/features/businesses/hooks/use-business";
 import { businessesQueryOptions, useBusinesses } from "@/features/businesses/hooks/use-businesses";
+import { catalogQueryOptions } from "@/features/catalog/hooks/use-catalog";
 import { employeesQueryOptions } from "@/features/employees/hooks/use-employees";
 import { PlanningBoard } from "@/features/planning/components/planning-board";
 import { planningSearchSchema } from "@/features/planning/schemas/planning-search.schema";
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/_protected/planning/")({
       await Promise.all([
         context.queryClient.ensureQueryData(businessQueryOptions(id)),
         context.queryClient.ensureQueryData(employeesQueryOptions(id)),
+        context.queryClient.ensureQueryData(catalogQueryOptions(id)),
       ]);
     } catch (error) {
       if (isApiError(error, 404) || isApiError(error, 400)) throw notFound();
@@ -38,7 +40,7 @@ function PlanningPage() {
 
   return (
     <div className={VIEWPORT_PAGE}>
-      <PageHeader title="Planning" description="Les horaires de travail de votre équipe." />
+      <PageHeader title="Planning" description="Les rendez-vous et horaires de vos associés." />
       {businessId ? (
         <PlanningBoard
           businesses={businesses}
@@ -49,7 +51,7 @@ function PlanningPage() {
       ) : (
         <EmptyState
           title="Aucun business"
-          description="Créez un business pour organiser le planning de son équipe."
+          description="Créez un business pour organiser le planning de ses associés."
         />
       )}
     </div>

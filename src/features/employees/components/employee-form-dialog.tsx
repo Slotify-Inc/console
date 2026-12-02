@@ -77,7 +77,7 @@ export function EmployeeFormDialog({
         ) : (
           <DialogHeader>
             <DialogTitle className="text-lg font-semibold tracking-tight">
-              {employee ? "Modifier le membre" : "Nouveau membre"}
+              {employee ? "Modifier l'associé" : "Nouvel associé"}
             </DialogTitle>
             <DialogDescription>
               {employee ? employee.name : "Il suivra les horaires du salon, modifiables ensuite."}
@@ -133,12 +133,12 @@ function EmployeeForm({
   const onSubmit = form.handleSubmit((values) =>
     saveEmployee.mutate(values, {
       onSuccess: (saved) => {
-        toast.success(employee ? "Membre modifié" : "Membre ajouté", { description: saved.name });
+        toast.success(employee ? "Associé modifié" : "Associé ajouté", { description: saved.name });
         onDone();
       },
       onError: (error) => {
         if (isApiError(error, 409))
-          form.setError("name", { message: "Un membre porte déjà ce nom" });
+          form.setError("name", { message: "Un associé porte déjà ce nom" });
       },
     }),
   );

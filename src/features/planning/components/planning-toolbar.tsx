@@ -1,4 +1,4 @@
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { BusinessLite } from "@/features/businesses/types/business.types";
@@ -22,10 +22,11 @@ type PlanningToolbarProps = {
   employees: readonly Employee[];
   selectedIds: readonly string[];
   onSelectionChange: (ids: readonly string[] | undefined) => void;
+  onAdd: () => void;
 };
 
 const CHIP =
-  "shrink-0 rounded-full aria-pressed:border-transparent aria-pressed:bg-tint aria-pressed:font-medium aria-pressed:hover:bg-tint";
+  "shrink-0 rounded-full aria-pressed:border-transparent aria-pressed:bg-tint aria-pressed:font-medium aria-pressed:hover:bg-tint dark:aria-pressed:border-transparent dark:aria-pressed:bg-tint dark:aria-pressed:hover:bg-tint";
 
 export function PlanningToolbar({
   businesses,
@@ -42,6 +43,7 @@ export function PlanningToolbar({
   employees,
   selectedIds,
   onSelectionChange,
+  onAdd,
 }: PlanningToolbarProps) {
   const allSelected = selectedIds.length === 0;
   const step = view === "jour" ? "Jour" : "Semaine";
@@ -102,13 +104,17 @@ export function PlanningToolbar({
               onChange={onBusinessChange}
             />
           )}
+          <Button variant="outline" className="max-sm:ml-auto" onClick={onAdd}>
+            <PlusIcon data-icon="inline-start" />
+            Ajouter
+          </Button>
         </div>
       </div>
 
       {employees.length > 1 && (
         <div
           role="group"
-          aria-label="Membres affichés"
+          aria-label="Associés affichés"
           className="-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-2 overflow-x-auto overscroll-x-contain px-4 sm:mx-0 sm:flex-wrap sm:px-0"
         >
           <Button
@@ -118,7 +124,7 @@ export function PlanningToolbar({
             className={`${CHIP} snap-start`}
             onClick={() => onSelectionChange(undefined)}
           >
-            Toute l'équipe
+            Tous les associés
           </Button>
           {employees.map((employee) => (
             <Button
