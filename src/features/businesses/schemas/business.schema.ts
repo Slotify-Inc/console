@@ -46,6 +46,5 @@ export const businessFormSchema = Schema.Struct({
 });
 
 export const openingHoursFormSchema = Schema.Struct({
-  slotInterval: slotIntervalSchema,
   openingHours: Schema.Array(Schema.Array(timeRangeSchema).check(Schema.makeFilter(dayError))),
 });
