@@ -104,7 +104,12 @@ export function PlanningToolbar({
               onChange={onBusinessChange}
             />
           )}
-          <Button variant="outline" className="max-sm:ml-auto" onClick={onAdd}>
+          <Button
+            variant="outline"
+            className="max-sm:ml-auto"
+            disabled={employees.length === 0}
+            onClick={onAdd}
+          >
             <PlusIcon data-icon="inline-start" />
             Ajouter
           </Button>
@@ -114,7 +119,7 @@ export function PlanningToolbar({
       {employees.length > 1 && (
         <div
           role="group"
-          aria-label="Associés affichés"
+          aria-label="Collaborateurs affichés"
           className="-mx-4 flex snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] gap-2 overflow-x-auto overscroll-x-contain px-4 sm:mx-0 sm:flex-wrap sm:px-0"
         >
           <Button
@@ -124,7 +129,7 @@ export function PlanningToolbar({
             className={`${CHIP} snap-start`}
             onClick={() => onSelectionChange(undefined)}
           >
-            Tous les associés
+            Tous les collaborateurs
           </Button>
           {employees.map((employee) => (
             <Button

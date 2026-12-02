@@ -35,14 +35,14 @@ export function EmployeesPanel({ business }: { business: Business }) {
       <div className="grid grid-cols-1 gap-2 sm:flex sm:justify-end">
         <Button onClick={() => setFormDialog({})}>
           <PlusIcon data-icon="inline-start" />
-          Nouvel associé
+          Nouveau collaborateur
         </Button>
       </div>
 
       {employees.length === 0 ? (
         <EmptyState
-          title="Aucun associé"
-          description="Ajoutez vos associés et les prestations qu'ils réalisent pour proposer des créneaux."
+          title="Aucun collaborateur"
+          description="Ajoutez vos collaborateurs et les prestations qu'ils réalisent pour proposer des créneaux."
         />
       ) : (
         <>

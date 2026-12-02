@@ -78,7 +78,7 @@ function Details({
   const isAppointment = booking.kind === "appointment";
   const deleteBooking = useDeleteBooking(businessId, booking.id);
   const rows = [
-    { label: "Associé", value: summary.employeeName },
+    { label: "Collaborateur", value: summary.employeeName },
     ...(isAppointment ? [{ label: "Prestation", value: summary.serviceName ?? "Supprimée" }] : []),
     ...(booking.customerId ? [{ label: "Compte", value: "Client inscrit" }] : []),
     ...(booking.customerPhone
@@ -124,7 +124,7 @@ function Details({
               <AlertDialogDescription>
                 {isAppointment
                   ? "Le créneau redeviendra réservable. Le client n'est pas prévenu automatiquement."
-                  : "L'associé redeviendra réservable sur cette plage."}
+                  : "Le collaborateur redeviendra réservable sur cette plage."}
               </AlertDialogDescription>
             </AlertDialogHeader>
             {deleteBooking.isError && (

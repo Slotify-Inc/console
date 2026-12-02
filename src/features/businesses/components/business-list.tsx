@@ -2,82 +2,59 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRightIcon, PlusIcon } from "lucide-react";
 import { EmptyState } from "@/components/common/empty-state";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { BusinessFormDialog } from "@/features/businesses/components/business-form-dialog";
+import { useReorderBusinesses } from "@/features/businesses/hooks/use-reorder-businesses";
+import { SortableItem, SortableList } from "@/features/catalog/components/sortable-list";
 import type { BusinessLite } from "@/features/businesses/types/business.types";
 
 type BusinessListProps = { businesses: readonly BusinessLite[] };
 
-function BusinessTable({ businesses }: BusinessListProps) {
-  return (
-    <div className="hidden overflow-hidden rounded-2xl border bg-card md:block">
-      <Table className="table-fixed">
-        <TableHeader>
-          <TableRow className="hover:bg-transparent">
-            <TableHead className="w-1/3 px-4 text-muted-foreground">Nom</TableHead>
-            <TableHead className="px-4 text-muted-foreground">Description</TableHead>
-            <TableHead className="w-12 px-4">
-              <span className="sr-only">Ouvrir</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {businesses.map((business) => (
-            <TableRow
-              key={business.id}
-              className="relative cursor-pointer active:bg-muted has-focus-visible:bg-muted"
-            >
-              <TableCell className="truncate px-4 py-3.5 font-medium">
-                <Link
-                  to="/businesses/$id"
-                  params={{ id: business.id }}
-                  className="outline-none after:absolute after:inset-0"
-                >
-                  {business.name}
-                </Link>
-              </TableCell>
-              <TableCell className="truncate px-4 py-3.5 text-muted-foreground">
-                {business.description}
-              </TableCell>
-              <TableCell className="px-4 py-3.5 text-right">
-                <ChevronRightIcon className="ml-auto size-4 text-muted-foreground" />
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
-  );
-}
+function SortableBusinessList({ businesses }: BusinessListProps) {
+  const reorder = useReorderBusinesses();
 
-function BusinessGroupedList({ businesses }: BusinessListProps) {
   return (
-    <ul className="divide-y overflow-hidden rounded-2xl border bg-card md:hidden">
-      {businesses.map((business) => (
-        <li key={business.id}>
-          <Link
-            to="/businesses/$id"
-            params={{ id: business.id }}
-            className="flex w-full items-center gap-4 px-4 py-3.5 text-left transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted active:bg-muted"
-          >
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="truncate font-medium">{business.name}</span>
-              <span className="line-clamp-2 text-sm text-muted-foreground">
-                {business.description}
-              </span>
-            </span>
-            <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-2">
+      <div className="divide-y overflow-hidden rounded-2xl border bg-card">
+        <SortableList
+          ids={businesses.map((business) => business.id)}
+          onReorder={(ids) => reorder.mutate(ids)}
+        >
+          {businesses.map((business) => (
+            <SortableItem
+              key={business.id}
+              id={business.id}
+              handleLabel={`Déplacer ${business.name}`}
+              className="relative flex items-center gap-1 pr-4 pl-2 transition-colors hover:bg-muted/60 has-focus-visible:bg-muted"
+            >
+              {(handle) => (
+                <>
+                  <span className="relative z-10">{handle}</span>
+                  <Link
+                    to="/businesses/$id"
+                    params={{ id: business.id }}
+                    className="flex min-w-0 flex-1 items-center gap-4 py-3.5 outline-none after:absolute after:inset-0"
+                  >
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5 md:flex-row md:items-center md:gap-4">
+                      <span className="truncate font-medium md:w-1/3 md:shrink-0">
+                        {business.name}
+                      </span>
+                      <span className="line-clamp-2 text-sm text-muted-foreground md:line-clamp-1">
+                        {business.description}
+                      </span>
+                    </span>
+                    <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
+                  </Link>
+                </>
+              )}
+            </SortableItem>
+          ))}
+        </SortableList>
+      </div>
+      <p className="px-1 text-xs text-muted-foreground">
+        Glissez les poignées pour changer l’ordre. Le premier business est celui ouvert par défaut
+        dans le tableau de bord et le planning.
+      </p>
+    </div>
   );
 }
 
@@ -101,11 +78,5 @@ export function BusinessList({ businesses }: BusinessListProps) {
     );
   }
 
-  // Same data, two layouts: a table needs width, a grouped list fits a phone.
-  return (
-    <>
-      <BusinessTable businesses={businesses} />
-      <BusinessGroupedList businesses={businesses} />
-    </>
-  );
+  return <SortableBusinessList businesses={businesses} />;
 }

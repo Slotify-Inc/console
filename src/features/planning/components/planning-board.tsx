@@ -104,7 +104,8 @@ export function PlanningBoard({ businesses, businessId, state, onChange }: Plann
           ? `${day} · toute la journée`
           : `du ${day} au ${formatDate(lastDay, { weekday: "long", day: "numeric", month: "long" })}`,
       employeeName:
-        members.find((member) => member.id === booking.employeeId)?.name ?? "Associé supprimé",
+        members.find((member) => member.id === booking.employeeId)?.name ??
+        "Collaborateur supprimé",
       serviceName: booking.serviceId ? serviceNames.get(booking.serviceId) : undefined,
     };
   };
@@ -165,8 +166,8 @@ export function PlanningBoard({ businesses, businessId, state, onChange }: Plann
       />
       {shown.length === 0 ? (
         <EmptyState
-          title="Aucun associé actif"
-          description="Ajoutez des associés dans l'onglet Associés du business pour voir leur planning."
+          title="Aucun collaborateur actif"
+          description="Ajoutez des collaborateurs dans l'onglet Collaborateurs du business pour voir leur planning."
         />
       ) : (
         <PlanningGrid

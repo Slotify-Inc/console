@@ -40,7 +40,10 @@ function PlanningPage() {
 
   return (
     <div className={VIEWPORT_PAGE}>
-      <PageHeader title="Planning" description="Les rendez-vous et horaires de vos associés." />
+      <PageHeader
+        title="Planning"
+        description="Les rendez-vous et horaires de vos collaborateurs."
+      />
       {businessId ? (
         <PlanningBoard
           businesses={businesses}
@@ -51,7 +54,7 @@ function PlanningPage() {
       ) : (
         <EmptyState
           title="Aucun business"
-          description="Créez un business pour organiser le planning de ses associés."
+          description="Créez un business pour organiser le planning de ses collaborateurs."
         />
       )}
     </div>

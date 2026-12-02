@@ -45,7 +45,7 @@ export const appointmentFormSchema = Schema.Struct({
 });
 
 export const blockFormSchema = Schema.Struct({
-  employeeId: Schema.String.check(Schema.isMinLength(1, { message: "Associé requis" })),
+  employeeId: Schema.String.check(Schema.isMinLength(1, { message: "Collaborateur requis" })),
   date: dateSchema,
   endDate: dateSchema,
   start: timeSchema,

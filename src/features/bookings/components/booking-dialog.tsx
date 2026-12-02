@@ -55,19 +55,19 @@ type Mode = "appointment" | "break" | "day";
 
 const DESCRIPTIONS: Record<Mode, string> = {
   appointment: "Le créneau est réservé au nom de votre client.",
-  break: "L'associé ne pourra pas être réservé sur cette plage.",
-  day: "L'associé ne pourra pas être réservé sur ces journées.",
+  break: "Le collaborateur ne pourra pas être réservé sur cette plage.",
+  day: "Le collaborateur ne pourra pas être réservé sur ces journées.",
 };
 
 const conflictMessage = (error: unknown, mode: Mode, anyEmployee = false) => {
   if (isApiError(error, 409))
     return anyEmployee
-      ? "Aucun associé n'est libre à cette heure pour cette prestation."
-      : "Ce créneau chevauche un rendez-vous ou une indisponibilité de l'associé.";
+      ? "Aucun collaborateur n'est libre à cette heure pour cette prestation."
+      : "Ce créneau chevauche un rendez-vous ou une indisponibilité du collaborateur.";
   if (isApiError(error, 404) && error.code === "UserNotFoundError")
     return "Ce compte client n'existe plus.";
   if (isApiError(error, 400) && error.code === "ServiceNotOfferedError")
-    return "Cet associé ne propose pas cette prestation.";
+    return "Ce collaborateur ne propose pas cette prestation.";
   if (isApiError(error, 400) && error.code === "InvalidBookingTimeError")
     return mode === "day"
       ? `La période ne peut pas dépasser ${MAX_RANGE_NIGHTS + 1} jours.`
@@ -263,7 +263,7 @@ function AppointmentForm({ businessId, employees, services, draft, onDone }: For
                   <SelectValue
                     placeholder={
                       serviceItems.length === 0
-                        ? "Aucune prestation pour cet associé"
+                        ? "Aucune prestation pour ce collaborateur"
                         : "Choisir une prestation"
                     }
                   />
@@ -285,7 +285,7 @@ function AppointmentForm({ businessId, employees, services, draft, onDone }: For
           control={form.control}
           render={({ field }) => (
             <Field>
-              <FieldLabel htmlFor="employeeId">Associé</FieldLabel>
+              <FieldLabel htmlFor="employeeId">Collaborateur</FieldLabel>
               <EmployeeSelect
                 employees={employees}
                 value={field.value}
@@ -476,7 +476,7 @@ function BlockForm({
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="employeeId">Associé</FieldLabel>
+              <FieldLabel htmlFor="employeeId">Collaborateur</FieldLabel>
               <EmployeeSelect employees={employees} value={field.value} onChange={field.onChange} />
               <FieldError errors={[fieldState.error]} />
             </Field>

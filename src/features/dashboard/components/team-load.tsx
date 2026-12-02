@@ -10,7 +10,7 @@ export function TeamLoad({ load }: { load: DashboardStats["load"] }) {
       description="Temps réservé sur le temps travaillé, cette semaine"
     >
       {load.length === 0 ? (
-        <p className="py-8 text-center text-sm text-muted-foreground">Aucun associé actif.</p>
+        <p className="py-8 text-center text-sm text-muted-foreground">Aucun collaborateur actif.</p>
       ) : (
         <ul className="flex flex-col gap-4">
           {load.map(({ employee, available, booked }) => {
