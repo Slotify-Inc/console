@@ -32,20 +32,18 @@ export const workingIntervals = (
   businessHours: OpeningHours,
   employee: Employee,
   date: string,
-): Interval[] => {
-  const day = weekdayIndex(date);
-  const salon = toIntervals(businessHours[day] ?? []);
-  if (!employee.openingHours) return salon;
-  const own = toIntervals(employee.openingHours[day] ?? []);
-  return salon.flatMap((a) =>
-    own
-      .map((b) => ({ start: Math.max(a.start, b.start), end: Math.min(a.end, b.end) }))
-      .filter((interval) => interval.start < interval.end),
-  );
-};
+): Interval[] => toIntervals((employee.openingHours ?? businessHours)[weekdayIndex(date)] ?? []);
 
-export const visibleHours = (businessHours: OpeningHours) => {
-  const all = businessHours.flatMap(toIntervals);
+export const visibleHours = (
+  businessHours: OpeningHours,
+  employees: readonly Employee[],
+  extra: readonly Interval[],
+) => {
+  const all = [
+    ...businessHours.flatMap(toIntervals),
+    ...employees.flatMap((employee) => (employee.openingHours ?? []).flatMap(toIntervals)),
+    ...extra,
+  ];
   if (all.length === 0) return { from: 8, to: 20 };
   return {
     from: Math.floor(Math.min(...all.map((i) => i.start)) / 60),

@@ -15,6 +15,7 @@ export type AppointmentInput = {
   employeeId?: string;
   date: string;
   time: string;
+  customerId?: string;
   customerName: string;
   customerPhone?: string;
   note?: string;

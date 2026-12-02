@@ -1,6 +1,12 @@
 import { Effect, Schema } from "effect";
 
-export const BUSINESS_TABS = ["horaires", "prestations", "equipe", "parametres"] as const;
+export const BUSINESS_TABS = [
+  "horaires",
+  "prestations",
+  "equipe",
+  "clients",
+  "parametres",
+] as const;
 
 export const businessSearchSchema = Schema.toStandardSchemaV1(
   Schema.Struct({

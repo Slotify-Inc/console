@@ -80,6 +80,7 @@ function Details({
   const rows = [
     { label: "Associé", value: summary.employeeName },
     ...(isAppointment ? [{ label: "Prestation", value: summary.serviceName ?? "Supprimée" }] : []),
+    ...(booking.customerId ? [{ label: "Compte", value: "Client inscrit" }] : []),
     ...(booking.customerPhone
       ? [{ label: "Téléphone", value: booking.customerPhone, mono: true }]
       : []),

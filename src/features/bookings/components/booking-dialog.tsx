@@ -13,7 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -35,12 +35,14 @@ import { useSaveAppointment, useSaveBlock } from "@/features/bookings/hooks/use-
 import { appointmentFormSchema, blockFormSchema } from "@/features/bookings/schemas/booking.schema";
 import type { BookingDraft } from "@/features/bookings/types/booking.types";
 import type { Service } from "@/features/catalog/types/catalog.types";
+import { CustomerCombobox } from "@/features/customers/components/customer-combobox";
+import type { CustomerOption } from "@/features/customers/types/customer.types";
 import type { Employee } from "@/features/employees/types/employee.types";
 import { getErrorMessage, isApiError } from "@/lib/api/api-error";
 import { formatDuration } from "@/lib/utils/format";
 
 export const SHEET_DIALOG =
-  "max-h-[calc(100dvh-2rem)] gap-5 overflow-y-auto max-sm:top-auto max-sm:bottom-0 max-sm:max-w-full max-sm:translate-y-0 max-sm:rounded-b-none max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-md max-sm:data-open:slide-in-from-bottom-10 max-sm:data-open:zoom-in-100 max-sm:data-closed:slide-out-to-bottom-10 max-sm:data-closed:zoom-out-100";
+  "max-h-[calc(100dvh-2rem)] gap-5 flex flex-col overflow-hidden sm:max-h-[min(40rem,calc(100dvh-8rem))] max-sm:top-auto max-sm:bottom-0 max-sm:max-w-full max-sm:translate-y-0 max-sm:rounded-b-none max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-md max-sm:data-open:slide-in-from-bottom-10 max-sm:data-open:zoom-in-100 max-sm:data-closed:slide-out-to-bottom-10 max-sm:data-closed:zoom-out-100";
 
 const appointmentResolver = standardSchemaResolver(
   Schema.toStandardSchemaV1(appointmentFormSchema),
@@ -62,6 +64,8 @@ const conflictMessage = (error: unknown, mode: Mode, anyEmployee = false) => {
     return anyEmployee
       ? "Aucun associé n'est libre à cette heure pour cette prestation."
       : "Ce créneau chevauche un rendez-vous ou une indisponibilité de l'associé.";
+  if (isApiError(error, 404) && error.code === "UserNotFoundError")
+    return "Ce compte client n'existe plus.";
   if (isApiError(error, 400) && error.code === "ServiceNotOfferedError")
     return "Cet associé ne propose pas cette prestation.";
   if (isApiError(error, 400) && error.code === "InvalidBookingTimeError")
@@ -181,12 +185,29 @@ function AppointmentForm({ businessId, employees, services, draft, onDone }: For
       serviceId: booking?.serviceId ?? "",
       date: draft.date,
       time: draft.time,
+      customerId: booking?.customerId ?? "",
       customerName: booking?.customerName ?? "",
       customerPhone: booking?.customerPhone ?? "",
       note: booking?.note ?? "",
     },
   });
   const employeeId = useWatch({ control: form.control, name: "employeeId" });
+  const [customer, setCustomer] = useState<CustomerOption | null>(() =>
+    booking?.customerId
+      ? {
+          id: booking.customerId,
+          name: booking.customerName ?? "",
+          phone: booking.customerPhone ?? "",
+        }
+      : null,
+  );
+  const linkCustomer = (next: CustomerOption | null) => {
+    setCustomer(next);
+    form.setValue("customerId", next?.id ?? "");
+    if (!next) return;
+    form.setValue("customerName", next.name, { shouldValidate: true });
+    form.setValue("customerPhone", next.phone, { shouldValidate: true });
+  };
   const offers = (id: string, serviceId: string) =>
     employees.some(
       (employee) =>
@@ -199,11 +220,12 @@ function AppointmentForm({ businessId, employees, services, draft, onDone }: For
       label: `${service.name} · ${formatDuration(service.durationMinutes)}`,
     }));
 
-  const onSubmit = form.handleSubmit(({ employeeId, customerPhone, note, ...values }) =>
+  const onSubmit = form.handleSubmit(({ employeeId, customerId, customerPhone, note, ...values }) =>
     saveAppointment.mutate(
       {
         ...values,
         ...(employeeId !== ANY_EMPLOYEE && { employeeId }),
+        ...(customerId && { customerId }),
         ...(customerPhone && { customerPhone }),
         ...(note && { note }),
       },
@@ -219,8 +241,8 @@ function AppointmentForm({ businessId, employees, services, draft, onDone }: For
   );
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-      <FieldGroup>
+    <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-col gap-5">
+      <FieldGroup className="-m-1 min-h-0 overflow-y-auto overscroll-contain p-1">
         <Controller
           name="serviceId"
           control={form.control}
@@ -309,6 +331,18 @@ function AppointmentForm({ businessId, employees, services, draft, onDone }: For
             )}
           />
         </div>
+        <Field>
+          <FieldLabel htmlFor="customerAccount">Compte client</FieldLabel>
+          <CustomerCombobox
+            businessId={businessId}
+            id="customerAccount"
+            value={customer}
+            onChange={linkCustomer}
+          />
+          <FieldDescription>
+            Facultatif : un client inscrit qui a déjà réservé ici. Remplit le nom et le téléphone.
+          </FieldDescription>
+        </Field>
         <Controller
           name="customerName"
           control={form.control}
@@ -435,8 +469,8 @@ function BlockForm({
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-      <FieldGroup>
+    <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-col gap-5">
+      <FieldGroup className="-m-1 min-h-0 overflow-y-auto overscroll-contain p-1">
         <Controller
           name="employeeId"
           control={form.control}

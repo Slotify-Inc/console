@@ -5,6 +5,7 @@ export const bookingSchema = Schema.Struct({
   employeeId: Schema.String,
   kind: Schema.Literals(["appointment", "block"]),
   serviceId: Schema.NullOr(Schema.String),
+  customerId: Schema.NullOr(Schema.String),
   customerName: Schema.NullOr(Schema.String),
   customerPhone: Schema.NullOr(Schema.String),
   note: Schema.String,
@@ -30,6 +31,7 @@ export const appointmentFormSchema = Schema.Struct({
   serviceId: Schema.String.check(Schema.isMinLength(1, { message: "Prestation requise" })),
   date: dateSchema,
   time: timeSchema,
+  customerId: Schema.String,
   customerName: Schema.Trim.check(
     Schema.isMinLength(1, { message: "Nom du client requis" }),
     Schema.isMaxLength(100, { message: "100 caractères maximum" }),

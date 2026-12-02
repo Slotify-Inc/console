@@ -8,6 +8,7 @@ import { BusinessSettingsPanel } from "@/features/businesses/components/business
 import { OpeningHoursForm } from "@/features/businesses/components/opening-hours-form";
 import { CatalogPanel } from "@/features/catalog/components/catalog-panel";
 import { catalogQueryOptions } from "@/features/catalog/hooks/use-catalog";
+import { CustomersPanel } from "@/features/customers/components/customers-panel";
 import { EmployeesPanel } from "@/features/employees/components/employees-panel";
 import { employeesQueryOptions } from "@/features/employees/hooks/use-employees";
 import { businessQueryOptions, useBusiness } from "@/features/businesses/hooks/use-business";
@@ -75,6 +76,9 @@ function BusinessPage() {
           <TabsTrigger value="equipe" className="flex-none">
             Associés
           </TabsTrigger>
+          <TabsTrigger value="clients" className="flex-none">
+            Clients
+          </TabsTrigger>
           <TabsTrigger value="parametres" className="flex-none">
             Paramètres
           </TabsTrigger>
@@ -87,6 +91,9 @@ function BusinessPage() {
         </TabsContent>
         <TabsContent value="equipe">
           <EmployeesPanel business={business} />
+        </TabsContent>
+        <TabsContent value="clients">
+          <CustomersPanel business={business} />
         </TabsContent>
         <TabsContent value="parametres">
           <BusinessSettingsPanel business={business} />

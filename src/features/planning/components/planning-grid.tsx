@@ -63,24 +63,37 @@ export function PlanningGrid({
   onSlotClick,
   onBookingClick,
 }: PlanningGridProps) {
-  const { from, to } = visibleHours(openingHours);
-  const hours = Array.from({ length: to - from }, (_, i) => from + i);
-  const height = hours.length * HOUR_HEIGHT;
-  const columns = dates.flatMap((date) =>
+  const rawColumns = dates.flatMap((date) =>
     employees.map((employee) => ({
       date,
       employee,
       intervals: workingIntervals(openingHours, employee, date),
-      items: bookings.flatMap((booking) => {
+      found: bookings.flatMap((booking) => {
         if (booking.employeeId !== employee.id) return [];
         const interval = intervalOn(booking, date, timeZone);
-        if (!interval) return [];
-        const start = Math.max(interval.start, from * 60);
-        const end = Math.min(interval.end, to * 60);
-        return start < end ? [{ booking, interval, start, end }] : [];
+        return interval ? [{ booking, interval }] : [];
       }),
     })),
   );
+  const { from, to } = visibleHours(
+    openingHours,
+    employees,
+    rawColumns.flatMap((column) =>
+      column.found.flatMap(({ booking, interval }) =>
+        booking.kind === "appointment" ? [interval] : [],
+      ),
+    ),
+  );
+  const hours = Array.from({ length: to - from }, (_, i) => from + i);
+  const height = hours.length * HOUR_HEIGHT;
+  const columns = rawColumns.map(({ found, ...column }) => ({
+    ...column,
+    items: found.flatMap(({ booking, interval }) => {
+      const start = Math.max(interval.start, from * 60);
+      const end = Math.min(interval.end, to * 60);
+      return start < end ? [{ booking, interval, start, end }] : [];
+    }),
+  }));
   const compact = view === "semaine" && employees.length > 1;
   const minWidth = view === "jour" ? "10rem" : compact ? "2.75rem" : "6rem";
   const template = `3.5rem repeat(${columns.length}, minmax(${minWidth}, 1fr))`;

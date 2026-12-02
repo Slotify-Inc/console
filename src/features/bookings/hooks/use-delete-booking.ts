@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { bookingKeys } from "@/features/bookings/api/booking.keys";
+import { customerKeys } from "@/features/customers/api/customer.keys";
 import { deleteBooking } from "@/features/bookings/api/delete-booking";
 
 export const useDeleteBooking = (businessId: string, id: string) => {
@@ -8,6 +9,9 @@ export const useDeleteBooking = (businessId: string, id: string) => {
   return useMutation({
     mutationFn: () => deleteBooking(businessId, id),
     onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: bookingKeys.businessLists(businessId) }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: bookingKeys.businessLists(businessId) }),
+        queryClient.invalidateQueries({ queryKey: customerKeys.businessLists(businessId) }),
+      ]),
   });
 };
