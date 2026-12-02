@@ -55,6 +55,7 @@ const createMethod = (method: string): ApiMethod =>
 export const api = {
   get: createMethod("GET"),
   post: createMethod("POST"),
+  put: createMethod("PUT"),
   patch: createMethod("PATCH"),
   delete: createMethod("DELETE"),
 };

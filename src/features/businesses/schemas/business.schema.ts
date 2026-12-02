@@ -1,13 +1,24 @@
-import { Schema } from "effect";
+import { Schema, Struct } from "effect";
+
+const timeRangeSchema = Schema.Struct({ start: Schema.String, end: Schema.String });
+
+export const slotIntervalSchema = Schema.Literals([5, 10, 15, 20, 30, 60]);
 
 // Mirror of the API's GetBusinessDto.
 export const businessSchema = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
   description: Schema.String,
+  timezone: Schema.String,
+  slotInterval: slotIntervalSchema,
+  openingHours: Schema.Array(Schema.Array(timeRangeSchema)),
 });
 
-export const businessListSchema = Schema.Array(businessSchema);
+export const businessLiteSchema = businessSchema.mapFields(
+  Struct.pick(["id", "name", "description"]),
+);
+
+export const businessListSchema = Schema.Array(businessLiteSchema);
 
 // Same rules as the API's CreateBusinessDto (Business.fields).
 export const businessFormSchema = Schema.Struct({

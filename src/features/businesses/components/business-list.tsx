@@ -11,9 +11,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { BusinessFormDialog } from "@/features/businesses/components/business-form-dialog";
-import type { Business } from "@/features/businesses/types/business.types";
+import type { BusinessLite } from "@/features/businesses/types/business.types";
 
-type BusinessListProps = { businesses: readonly Business[] };
+type BusinessListProps = { businesses: readonly BusinessLite[] };
 
 function BusinessTable({ businesses }: BusinessListProps) {
   return (
@@ -30,7 +30,6 @@ function BusinessTable({ businesses }: BusinessListProps) {
         </TableHeader>
         <TableBody>
           {businesses.map((business) => (
-            // The name link is stretched over the whole row: one target, one tab stop.
             <TableRow
               key={business.id}
               className="relative cursor-pointer active:bg-muted has-focus-visible:bg-muted"

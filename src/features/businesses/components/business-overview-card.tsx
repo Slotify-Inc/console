@@ -9,11 +9,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { Business } from "@/features/businesses/types/business.types";
+import type { BusinessLite } from "@/features/businesses/types/business.types";
 
 const PREVIEW_SIZE = 5;
 
-export function BusinessOverviewCard({ businesses }: { businesses: readonly Business[] }) {
+export function BusinessOverviewCard({ businesses }: { businesses: readonly BusinessLite[] }) {
   const preview = businesses.slice(0, PREVIEW_SIZE);
 
   return (

@@ -7,11 +7,8 @@ const API_URL = process.env.API_URL ?? "http://localhost:3000";
 const staticFiles = serveStatic({ dir: fileURLToPath(new URL("../client", import.meta.url)) });
 
 export default {
-  // Read by the srvx CLI in production (replaces --static).
   middleware: [
     async (request: Request, next: () => Response | Promise<Response>) => {
-      // srvx compresses static files with brotli level 11 on every request, which
-      // saturates the pod's CPU: the reverse proxy compresses instead.
       const headers = new Headers(request.headers);
       headers.delete("accept-encoding");
       const response = await staticFiles(
@@ -19,7 +16,6 @@ export default {
         next,
       );
       if (!response.ok || !new URL(request.url).pathname.startsWith("/assets/")) return response;
-      // Hashed file names: safe to cache forever.
       const cached = new Response(response.body, response);
       cached.headers.set("cache-control", "public, max-age=31536000, immutable");
       return cached;

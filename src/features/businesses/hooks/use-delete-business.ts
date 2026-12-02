@@ -8,7 +8,6 @@ export const useDeleteBusiness = (id: string) => {
   return useMutation({
     mutationFn: () => deleteBusiness(id),
     onSuccess: () => {
-      // Drop the detail entry instead of refetching it: it would 404.
       queryClient.removeQueries({ queryKey: businessKeys.detail(id) });
       return queryClient.invalidateQueries({ queryKey: businessKeys.lists() });
     },

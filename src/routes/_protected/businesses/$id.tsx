@@ -3,6 +3,7 @@ import { ChevronLeftIcon, PencilIcon } from "lucide-react";
 import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { OpeningHoursForm } from "@/features/businesses/components/opening-hours-form";
 import { DeleteBusinessDialog } from "@/features/businesses/components/delete-business-dialog";
 import { BusinessFormDialog } from "@/features/businesses/components/business-form-dialog";
 import { businessQueryOptions, useBusiness } from "@/features/businesses/hooks/use-business";
@@ -13,7 +14,6 @@ export const Route = createFileRoute("/_protected/businesses/$id")({
     try {
       return await context.queryClient.ensureQueryData(businessQueryOptions(params.id));
     } catch (error) {
-      // 400: the id is not a UUID, 404: no such business. Both mean "not found" here.
       if (isApiError(error, 404) || isApiError(error, 400)) throw notFound();
       throw error;
     }
@@ -55,6 +55,12 @@ function BusinessPage() {
           </div>
         }
       />
+      <section aria-labelledby="hours-title" className="mb-8 flex flex-col gap-3">
+        <h2 id="hours-title" className="font-heading text-lg font-semibold tracking-tight">
+          Horaires
+        </h2>
+        <OpeningHoursForm business={business} />
+      </section>
       <section aria-labelledby="services-title" className="flex flex-col gap-3">
         <h2 id="services-title" className="font-heading text-lg font-semibold tracking-tight">
           Prestations
