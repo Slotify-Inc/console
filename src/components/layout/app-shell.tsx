@@ -13,7 +13,7 @@ export function AppShell({ user, children }: { user: User; children: ReactNode }
     <TooltipProvider>
       <SidebarProvider>
         <AppSidebar user={user} />
-        <SidebarInset>
+        <SidebarInset className="min-w-0">
           <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-background/80 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150 md:px-6">
             <SidebarTrigger className="-ml-1" />
             <Separator

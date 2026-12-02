@@ -39,13 +39,15 @@ export function CatalogPanel({ businessId }: { businessId: string }) {
 
   const services = (categoryId: string | null, list: readonly Service[]) =>
     list.length === 0 ? (
-      <p className="px-4 pt-1 pb-3 text-sm text-muted-foreground sm:px-6">Aucune prestation</p>
+      <p className="pt-1 pr-4 pb-3 pl-11 text-sm text-muted-foreground sm:pl-14 pointer-coarse:pl-15 pointer-coarse:sm:pl-18">
+        Aucune prestation
+      </p>
     ) : (
       <SortableList
         ids={list.map((service) => service.id)}
         onReorder={(ids) => reorder.mutate({ kind: "services", categoryId, ids })}
       >
-        <div className="pb-1">
+        <div className="pb-1 pl-6 sm:pl-8">
           {list.map((service) => (
             <SortableItem key={service.id} id={service.id} handleLabel={`Déplacer ${service.name}`}>
               {(handle) => (
@@ -63,20 +65,17 @@ export function CatalogPanel({ businessId }: { businessId: string }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
-          Glissez les poignées pour changer l'ordre affiché aux clients.
-        </p>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setCategoryDialog({})}>
-            <FolderPlusIcon data-icon="inline-start" />
-            Nouvelle catégorie
-          </Button>
-          <Button onClick={() => setServiceDialog({})}>
-            <PlusIcon data-icon="inline-start" />
-            Nouvelle prestation
-          </Button>
-        </div>
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
+        <Button variant="outline" onClick={() => setCategoryDialog({})}>
+          <FolderPlusIcon data-icon="inline-start" />
+          <span className="sm:hidden">Catégorie</span>
+          <span className="max-sm:hidden">Nouvelle catégorie</span>
+        </Button>
+        <Button onClick={() => setServiceDialog({})}>
+          <PlusIcon data-icon="inline-start" />
+          <span className="sm:hidden">Prestation</span>
+          <span className="max-sm:hidden">Nouvelle prestation</span>
+        </Button>
       </div>
 
       {isEmpty ? (
@@ -133,6 +132,12 @@ export function CatalogPanel({ businessId }: { businessId: string }) {
         </Card>
       )}
 
+      {!isEmpty && (
+        <p className="px-1 text-xs text-muted-foreground">
+          Glissez les poignées pour changer l'ordre affiché aux clients.
+        </p>
+      )}
+
       <ServiceFormDialog
         businessId={businessId}
         categories={categories}
@@ -168,8 +173,8 @@ type SectionHeaderProps = {
 
 function SectionHeader({ title, count, handle, menu }: SectionHeaderProps) {
   return (
-    <div className="flex items-center gap-1 pt-3 pr-2 pb-1 pl-2 sm:pl-4">
-      {handle ?? <span aria-hidden className="size-7" />}
+    <div className="flex items-center gap-1 pt-3 pr-2 pb-1 pl-1 sm:pl-4">
+      {handle ?? <span aria-hidden className="size-7 shrink-0 pointer-coarse:size-11" />}
       <h3 className="flex-1 px-2 text-sm font-medium">
         {title}{" "}
         <span className="font-mono font-normal text-muted-foreground tabular-nums">{count}</span>
