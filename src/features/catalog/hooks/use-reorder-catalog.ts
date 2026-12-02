@@ -31,8 +31,10 @@ const applyOrder = (catalog: Catalog, order: Reorder): Catalog => {
 export const useReorderCatalog = (businessId: string) => {
   const queryClient = useQueryClient();
   const queryKey = catalogKeys.detail(businessId);
+  const mutationKey = [...queryKey, "reorder"];
 
   return useMutation({
+    mutationKey,
     mutationFn: (order: Reorder) =>
       order.kind === "categories"
         ? orderCategories(businessId, order.ids)
@@ -47,6 +49,9 @@ export const useReorderCatalog = (businessId: string) => {
       if (context?.previous) queryClient.setQueryData(queryKey, context.previous);
       toast.error("Ordre non enregistré", { description: getErrorMessage(error) });
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey }),
+    onSettled: () =>
+      queryClient.isMutating({ mutationKey }) === 1
+        ? queryClient.invalidateQueries({ queryKey })
+        : undefined,
   });
 };
