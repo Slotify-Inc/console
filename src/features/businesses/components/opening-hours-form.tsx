@@ -1,6 +1,7 @@
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { Schema } from "effect";
 import { CopyIcon, PlusIcon, XIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { TIMES, TimeSelect, toTime } from "@/features/businesses/components/time-select";
 import { useSaveBusinessSettings } from "@/features/businesses/hooks/use-save-business-settings";
 import { openingHoursFormSchema, toMinutes } from "@/features/businesses/schemas/business.schema";
-import type { Business, TimeRange } from "@/features/businesses/types/business.types";
+import type { Business, OpeningHours, TimeRange } from "@/features/businesses/types/business.types";
 import { getErrorMessage } from "@/lib/api/api-error";
 
 const resolver = standardSchemaResolver(Schema.toStandardSchemaV1(openingHoursFormSchema));
@@ -33,12 +34,62 @@ const fitEnd = (range: TimeRange): TimeRange =>
 
 export function OpeningHoursForm({ business }: { business: Business }) {
   const saveSettings = useSaveBusinessSettings(business.id);
+
+  return (
+    <OpeningHoursEditor
+      openingHours={business.openingHours}
+      pending={saveSettings.isPending}
+      error={saveSettings.error}
+      onReset={saveSettings.reset}
+      onSave={(openingHours) =>
+        saveSettings
+          .mutateAsync({
+            timezone: business.timezone,
+            slotInterval: business.slotInterval,
+            openingHours,
+          })
+          .then((saved) => {
+            toast.success("Horaires enregistrés", { description: saved.name });
+            return saved.openingHours;
+          })
+      }
+      note={
+        <>
+          Les pauses sont les intervalles entre deux plages. Un créneau toutes les{" "}
+          <span className="font-mono tabular-nums">{business.slotInterval}</span> min, fuseau{" "}
+          {business.timezone}.
+        </>
+      }
+    />
+  );
+}
+
+type OpeningHoursEditorProps = {
+  openingHours: OpeningHours;
+  note: ReactNode;
+  pending: boolean;
+  error: Error | null;
+  onSave: (openingHours: OpeningHours) => Promise<OpeningHours>;
+  onReset: () => void;
+  changed?: boolean;
+};
+
+export function OpeningHoursEditor({
+  openingHours,
+  note,
+  pending,
+  error,
+  onSave,
+  onReset,
+  changed = false,
+}: OpeningHoursEditorProps) {
   const form = useForm({
     resolver,
     mode: "onChange",
-    defaultValues: { openingHours: business.openingHours },
+    defaultValues: { openingHours },
   });
-  const { isDirty, isValid } = form.formState;
+  const isDirty = form.formState.isDirty || changed;
+  const { isValid } = form.formState;
 
   const copyToOpenDays = (day: number) => {
     const hours = form.getValues("openingHours");
@@ -51,18 +102,13 @@ export function OpeningHoursForm({ business }: { business: Business }) {
 
   const reset = () => {
     form.reset();
-    saveSettings.reset();
+    onReset();
   };
 
   const onSubmit = form.handleSubmit((values) =>
-    saveSettings.mutate(
-      { timezone: business.timezone, slotInterval: business.slotInterval, ...values },
-      {
-        onSuccess: (saved) => {
-          form.reset({ openingHours: saved.openingHours });
-          toast.success("Horaires enregistrés", { description: saved.name });
-        },
-      },
+    onSave(values.openingHours).then(
+      (saved) => form.reset({ openingHours: saved }),
+      () => undefined,
     ),
   );
 
@@ -168,27 +214,16 @@ export function OpeningHoursForm({ business }: { business: Business }) {
         </CardContent>
 
         <CardFooter className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3.5 sm:px-6">
-          <p className="text-sm text-muted-foreground">
-            Les pauses sont les intervalles entre deux plages. Un créneau toutes les{" "}
-            <span className="font-mono tabular-nums">{business.slotInterval}</span> min, fuseau{" "}
-            {business.timezone}.
-          </p>
+          <p className="text-sm text-muted-foreground">{note}</p>
           <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={!isDirty || saveSettings.isPending}
-              onClick={reset}
-            >
+            <Button type="button" variant="outline" disabled={!isDirty || pending} onClick={reset}>
               Annuler
             </Button>
-            <Button type="submit" disabled={!isDirty || !isValid || saveSettings.isPending}>
-              {saveSettings.isPending ? "Enregistrement…" : "Enregistrer"}
+            <Button type="submit" disabled={!isDirty || !isValid || pending}>
+              {pending ? "Enregistrement…" : "Enregistrer"}
             </Button>
           </div>
-          {saveSettings.isError && (
-            <FieldError className="w-full">{getErrorMessage(saveSettings.error)}</FieldError>
-          )}
+          {error && <FieldError className="w-full">{getErrorMessage(error)}</FieldError>}
         </CardFooter>
       </Card>
     </form>

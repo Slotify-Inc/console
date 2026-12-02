@@ -7,6 +7,8 @@ import { BusinessSettingsPanel } from "@/features/businesses/components/business
 import { OpeningHoursForm } from "@/features/businesses/components/opening-hours-form";
 import { CatalogPanel } from "@/features/catalog/components/catalog-panel";
 import { catalogQueryOptions } from "@/features/catalog/hooks/use-catalog";
+import { EmployeesPanel } from "@/features/employees/components/employees-panel";
+import { employeesQueryOptions } from "@/features/employees/hooks/use-employees";
 import { businessQueryOptions, useBusiness } from "@/features/businesses/hooks/use-business";
 import {
   type BusinessTab,
@@ -21,6 +23,7 @@ export const Route = createFileRoute("/_protected/businesses/$id")({
       const [business] = await Promise.all([
         context.queryClient.ensureQueryData(businessQueryOptions(params.id)),
         context.queryClient.ensureQueryData(catalogQueryOptions(params.id)),
+        context.queryClient.ensureQueryData(employeesQueryOptions(params.id)),
       ]);
       return business;
     } catch (error) {
@@ -64,6 +67,9 @@ function BusinessPage() {
           <TabsTrigger value="prestations" className="flex-none">
             Prestations
           </TabsTrigger>
+          <TabsTrigger value="equipe" className="flex-none">
+            Équipe
+          </TabsTrigger>
           <TabsTrigger value="parametres" className="flex-none">
             Paramètres
           </TabsTrigger>
@@ -73,6 +79,9 @@ function BusinessPage() {
         </TabsContent>
         <TabsContent value="prestations">
           <CatalogPanel businessId={business.id} />
+        </TabsContent>
+        <TabsContent value="equipe">
+          <EmployeesPanel business={business} />
         </TabsContent>
         <TabsContent value="parametres">
           <BusinessSettingsPanel business={business} />
