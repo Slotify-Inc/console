@@ -15,6 +15,7 @@ import { Route as LoginIndexRouteImport } from './routes/login/index'
 import { Route as ProtectedBusinessesIndexRouteImport } from './routes/_protected/businesses/index'
 import { Route as ProtectedBusinessesIdRouteImport } from './routes/_protected/businesses/$id'
 import { Route as ProtectedPlanningIndexRouteImport } from './routes/_protected/planning/index'
+import { Route as ProtectedSettingsIndexRouteImport } from './routes/_protected/settings/index'
 
 const ProtectedRouteRoute = ProtectedRouteRouteImport.update({
   id: '/_protected',
@@ -46,6 +47,11 @@ const ProtectedPlanningIndexRoute = ProtectedPlanningIndexRouteImport.update({
   path: '/planning/',
   getParentRoute: () => ProtectedRouteRoute,
 } as any)
+const ProtectedSettingsIndexRoute = ProtectedSettingsIndexRouteImport.update({
+  id: '/settings/',
+  path: '/settings/',
+  getParentRoute: () => ProtectedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof ProtectedIndexRoute
@@ -53,6 +59,7 @@ export interface FileRoutesByFullPath {
   '/businesses/$id': typeof ProtectedBusinessesIdRoute
   '/businesses/': typeof ProtectedBusinessesIndexRoute
   '/planning/': typeof ProtectedPlanningIndexRoute
+  '/settings/': typeof ProtectedSettingsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof ProtectedIndexRoute
@@ -60,6 +67,7 @@ export interface FileRoutesByTo {
   '/businesses/$id': typeof ProtectedBusinessesIdRoute
   '/businesses': typeof ProtectedBusinessesIndexRoute
   '/planning': typeof ProtectedPlanningIndexRoute
+  '/settings': typeof ProtectedSettingsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -69,12 +77,25 @@ export interface FileRoutesById {
   '/_protected/businesses/$id': typeof ProtectedBusinessesIdRoute
   '/_protected/businesses/': typeof ProtectedBusinessesIndexRoute
   '/_protected/planning/': typeof ProtectedPlanningIndexRoute
+  '/_protected/settings/': typeof ProtectedSettingsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login/' | '/businesses/$id' | '/businesses/' | '/planning/'
+  fullPaths:
+    | '/'
+    | '/login/'
+    | '/businesses/$id'
+    | '/businesses/'
+    | '/planning/'
+    | '/settings/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/businesses/$id' | '/businesses' | '/planning'
+  to:
+    | '/'
+    | '/login'
+    | '/businesses/$id'
+    | '/businesses'
+    | '/planning'
+    | '/settings'
   id:
     | '__root__'
     | '/_protected'
@@ -83,6 +104,7 @@ export interface FileRouteTypes {
     | '/_protected/businesses/$id'
     | '/_protected/businesses/'
     | '/_protected/planning/'
+    | '/_protected/settings/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -134,6 +156,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedPlanningIndexRouteImport
       parentRoute: typeof ProtectedRouteRoute
     }
+    '/_protected/settings/': {
+      id: '/_protected/settings/'
+      path: '/settings'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof ProtectedSettingsIndexRouteImport
+      parentRoute: typeof ProtectedRouteRoute
+    }
   }
 }
 
@@ -142,6 +171,7 @@ interface ProtectedRouteRouteChildren {
   ProtectedBusinessesIdRoute: typeof ProtectedBusinessesIdRoute
   ProtectedBusinessesIndexRoute: typeof ProtectedBusinessesIndexRoute
   ProtectedPlanningIndexRoute: typeof ProtectedPlanningIndexRoute
+  ProtectedSettingsIndexRoute: typeof ProtectedSettingsIndexRoute
 }
 
 const ProtectedRouteRouteChildren: ProtectedRouteRouteChildren = {
@@ -149,6 +179,7 @@ const ProtectedRouteRouteChildren: ProtectedRouteRouteChildren = {
   ProtectedBusinessesIdRoute: ProtectedBusinessesIdRoute,
   ProtectedBusinessesIndexRoute: ProtectedBusinessesIndexRoute,
   ProtectedPlanningIndexRoute: ProtectedPlanningIndexRoute,
+  ProtectedSettingsIndexRoute: ProtectedSettingsIndexRoute,
 }
 
 const ProtectedRouteRouteWithChildren = ProtectedRouteRoute._addFileChildren(

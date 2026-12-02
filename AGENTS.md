@@ -25,7 +25,7 @@ docker build -t slotify-console .      # prod: srvx serves SSR + dist/client, pr
 There are no automated tests yet. Verify changes by building, then in the
 browser: public pages are server-rendered, so check both the HTML and the
 console (hydration errors). Pages behind sign-in need an API user with
-`role = 'admin'` (set it in the database: the API has no endpoint for it).
+`role = 'admin'` (the first one is set in the database, the next ones are added from `/settings`).
 
 ## Layout
 
