@@ -1,10 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { UserPlusIcon } from "lucide-react";
 import { PageHeader } from "@/components/common/page-header";
-import { Button } from "@/components/ui/button";
 import { AccountSection } from "@/features/account/components/account-section";
-import { AdminFormDialog } from "@/features/account/components/admin-form-dialog";
-import { AdminList } from "@/features/account/components/admin-list";
+import { AdminsPanel } from "@/features/account/components/admins-panel";
 import { EmailForm } from "@/features/account/components/email-form";
 import { PasswordForm } from "@/features/account/components/password-form";
 import { adminsQueryOptions, useAdmins } from "@/features/account/hooks/use-admins";
@@ -32,22 +29,7 @@ function SettingsPage() {
         <AccountSection title="Mot de passe" description="8 caractères minimum.">
           <PasswordForm />
         </AccountSection>
-        <AccountSection
-          title="Administrateurs"
-          description={`${admins.length} compte${admins.length > 1 ? "s" : ""} avec accès à la console.`}
-          action={
-            <AdminFormDialog
-              trigger={
-                <Button size="lg">
-                  <UserPlusIcon data-icon="inline-start" />
-                  Ajouter
-                </Button>
-              }
-            />
-          }
-        >
-          <AdminList admins={admins} currentUserId={user.id} />
-        </AccountSection>
+        <AdminsPanel admins={admins} currentUserId={user.id} />
       </div>
     </>
   );

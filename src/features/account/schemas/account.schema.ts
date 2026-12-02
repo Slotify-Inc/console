@@ -38,7 +38,7 @@ export const passwordFormSchema = Schema.Struct({
   ),
 );
 
-export const adminFormSchema = Schema.Struct({
+const profileFields = {
   firstName: nameSchema("Prénom"),
   lastName: nameSchema("Nom"),
   email: emailSchema,
@@ -48,5 +48,8 @@ export const adminFormSchema = Schema.Struct({
     }),
     Schema.isMaxLength(15, { message: "15 caractères maximum" }),
   ),
-  password: newPasswordSchema,
-});
+};
+
+export const adminProfileSchema = Schema.Struct(profileFields);
+
+export const adminFormSchema = Schema.Struct({ ...profileFields, password: newPasswordSchema });
