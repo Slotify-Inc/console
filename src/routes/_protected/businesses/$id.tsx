@@ -52,7 +52,7 @@ function BusinessPage() {
         className={buttonVariants({
           variant: "ghost",
           size: "sm",
-          className: "-ml-2 mb-3 self-start",
+          className: "-ml-2 mb-1 self-start sm:mb-3",
         })}
       >
         <ChevronLeftIcon data-icon="inline-start" />
@@ -64,22 +64,25 @@ function BusinessPage() {
         onValueChange={(value: BusinessTab) =>
           navigate({ search: { tab: value }, replace: true, resetScroll: false })
         }
-        className="min-h-0 flex-1 gap-6"
+        className="min-h-0 min-w-0 flex-1 gap-4 sm:gap-6"
       >
-        <TabsList variant="line" className="w-full justify-start border-b pb-1">
-          <TabsTrigger value="horaires" className="flex-none">
+        <TabsList
+          variant="line"
+          className="w-full snap-x scroll-px-4 [scrollbar-width:none] justify-start overflow-x-auto overflow-y-hidden overscroll-x-contain border-b pb-[5px] max-md:-mx-4 max-md:w-[calc(100%+2rem)] max-md:px-4"
+        >
+          <TabsTrigger value="horaires" className="flex-none snap-start">
             Horaires
           </TabsTrigger>
-          <TabsTrigger value="prestations" className="flex-none">
+          <TabsTrigger value="prestations" className="flex-none snap-start">
             Prestations
           </TabsTrigger>
-          <TabsTrigger value="equipe" className="flex-none">
+          <TabsTrigger value="equipe" className="flex-none snap-start">
             Collaborateurs
           </TabsTrigger>
-          <TabsTrigger value="clients" className="flex-none">
+          <TabsTrigger value="clients" className="flex-none snap-start">
             Clients
           </TabsTrigger>
-          <TabsTrigger value="parametres" className="flex-none">
+          <TabsTrigger value="parametres" className="flex-none snap-start">
             Paramètres
           </TabsTrigger>
         </TabsList>

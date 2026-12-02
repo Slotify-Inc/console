@@ -242,7 +242,7 @@ function AppointmentForm({ businessId, employees, services, draft, onDone }: For
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-col gap-5">
-      <FieldGroup className="-m-1 min-h-0 overflow-y-auto overscroll-contain p-1">
+      <FieldGroup className="-mx-1 -my-5 min-h-0 overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,transparent,black_1.25rem,black_calc(100%-1.25rem),transparent)] px-1 py-5">
         <Controller
           name="serviceId"
           control={form.control}
@@ -470,7 +470,7 @@ function BlockForm({
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-col gap-5">
-      <FieldGroup className="-m-1 min-h-0 overflow-y-auto overscroll-contain p-1">
+      <FieldGroup className="-mx-1 -my-5 min-h-0 overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,transparent,black_1.25rem,black_calc(100%-1.25rem),transparent)] px-1 py-5">
         <Controller
           name="employeeId"
           control={form.control}
