@@ -87,14 +87,22 @@ create the subfolders a feature needs.
 
 ## Auth and guards
 
-- `POST /auth/login` returns `{ user, token }` (HS256 JWT, 1 h, no refresh
-  token). `useLogin` rejects any role other than `admin` before storing the
-  token: the console is admin-only.
-- The token lives in `localStorage` (`lib/auth/token-storage.ts`) with its
-  expiry; `getToken()` returns `null` once expired. The client sends it as
-  `Bearer` and clears it on any 401.
+- `POST /auth/login` returns `{ user, token }` (HS256 JWT, 15 min) and sets
+  the refresh token as an httpOnly cookie (`Path=/api/v1/auth`, 30 days),
+  which JS never reads. `useLogin` rejects any role other than `admin` (and
+  calls `/auth/logout` to drop that cookie) before storing the token: the
+  console is admin-only.
+- The access token lives in `localStorage` (`lib/auth/token-storage.ts`) with
+  its expiry; `getToken()` returns `null` 30 s before it expires.
+- `lib/api/client.ts` owns the refresh: without a valid token, or on a 401,
+  it calls `POST /auth/refresh` and retries once. Refreshes are single-flight
+  per tab and serialized across tabs with `navigator.locks`, re-reading the
+  stored token first: the API rotates the refresh token and revokes the whole
+  session if an old one is replayed. A failed refresh clears the token.
+- `useLogout` calls `POST /auth/logout` (revokes the session, clears the
+  cookie), then clears the token and the query cache.
 - The signed-in user is `GET /users/me`, cached by `meQueryOptions()`
-  (`null` without a token or on 401).
+  (`null` when neither the token nor the refresh cookie is valid).
 - Tokens live in the browser, so every route that depends on the session is
   `ssr: false`.
 - `_protected/route.tsx` is the only guard: not an admin → `redirect` to

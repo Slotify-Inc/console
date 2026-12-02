@@ -66,7 +66,7 @@ export function UserMenu({ user }: { user: User }) {
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={logout}>
+            <DropdownMenuItem onClick={() => void logout()}>
               <LogOutIcon />
               Se déconnecter
             </DropdownMenuItem>

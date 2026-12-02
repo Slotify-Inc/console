@@ -1,7 +1,6 @@
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 import { AppShell } from "@/components/layout/app-shell";
 import { meQueryOptions } from "@/features/auth/hooks/use-me";
-import { getSessionExpiresAt } from "@/lib/auth/token-storage";
 
 export const Route = createFileRoute("/_protected")({
   // The token lives in the browser: the guard can only run there.
@@ -11,7 +10,7 @@ export const Route = createFileRoute("/_protected")({
     if (user?.role !== "admin") {
       throw redirect({ to: "/login", search: { redirect: location.href } });
     }
-    return { user, sessionExpiresAt: getSessionExpiresAt() };
+    return { user };
   },
   component: ProtectedLayout,
 });
