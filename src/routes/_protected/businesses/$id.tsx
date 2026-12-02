@@ -1,11 +1,12 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { ChevronLeftIcon } from "lucide-react";
-import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BusinessSettingsPanel } from "@/features/businesses/components/business-settings-panel";
 import { OpeningHoursForm } from "@/features/businesses/components/opening-hours-form";
+import { CatalogPanel } from "@/features/catalog/components/catalog-panel";
+import { catalogQueryOptions } from "@/features/catalog/hooks/use-catalog";
 import { businessQueryOptions, useBusiness } from "@/features/businesses/hooks/use-business";
 import {
   type BusinessTab,
@@ -17,7 +18,11 @@ export const Route = createFileRoute("/_protected/businesses/$id")({
   validateSearch: businessSearchSchema,
   loader: async ({ context, params }) => {
     try {
-      return await context.queryClient.ensureQueryData(businessQueryOptions(params.id));
+      const [business] = await Promise.all([
+        context.queryClient.ensureQueryData(businessQueryOptions(params.id)),
+        context.queryClient.ensureQueryData(catalogQueryOptions(params.id)),
+      ]);
+      return business;
     } catch (error) {
       if (isApiError(error, 404) || isApiError(error, 400)) throw notFound();
       throw error;
@@ -67,10 +72,7 @@ function BusinessPage() {
           <OpeningHoursForm business={business} />
         </TabsContent>
         <TabsContent value="prestations">
-          <EmptyState
-            title="Bientôt disponible"
-            description="Vous pourrez gérer ici les prestations de ce business, avec leur durée et leur prix."
-          />
+          <CatalogPanel businessId={business.id} />
         </TabsContent>
         <TabsContent value="parametres">
           <BusinessSettingsPanel business={business} />
