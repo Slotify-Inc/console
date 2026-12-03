@@ -33,10 +33,11 @@ const exchangeRefreshToken = async (rejectedToken: string | null) => {
     method: "POST",
     headers: { Accept: "application/json" },
   });
-  if (!response.ok) {
+  if (response.status === 401) {
     clearToken();
     return null;
   }
+  if (!response.ok) throw await ApiError.fromResponse(response);
   const { token } = Schema.decodeUnknownSync(refreshResponseSchema)(await response.json());
   setToken(token.accessToken, token.expiresIn);
   return token.accessToken;
