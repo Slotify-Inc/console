@@ -1,5 +1,6 @@
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { Schema } from "effect";
+import { cn } from "cn";
 import { CopyIcon, PlusIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -133,7 +134,12 @@ export function OpeningHoursEditor({
                   );
 
                 return (
-                  <div className="grid gap-3 px-4 py-3.5 sm:grid-cols-[10rem_1fr] sm:px-6">
+                  <div
+                    className={cn(
+                      "grid gap-3 px-4 py-3 sm:grid-cols-[10rem_1fr] sm:px-6 sm:py-3.5",
+                      ranges.length === 0 && "grid-cols-[1fr_auto]",
+                    )}
+                  >
                     <div className="flex h-9 items-center gap-3">
                       <Switch
                         id={switchId}
@@ -143,7 +149,7 @@ export function OpeningHoursEditor({
                           field.onChange(checked ? [{ start: "09:00", end: "18:00" }] : [])
                         }
                       />
-                      <label htmlFor={switchId} className="text-sm font-medium select-none">
+                      <label htmlFor={switchId} className="flex-1 text-sm font-medium select-none">
                         {label}
                       </label>
                     </div>
@@ -214,8 +220,8 @@ export function OpeningHoursEditor({
         </CardContent>
 
         <CardFooter className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t px-4 py-3.5 sm:px-6">
-          <p className="text-sm text-muted-foreground">{note}</p>
-          <div className="flex gap-2">
+          <p className="text-sm text-muted-foreground max-sm:text-xs">{note}</p>
+          <div className="flex gap-2 max-sm:w-full max-sm:*:flex-1">
             <Button type="button" variant="outline" disabled={!isDirty || pending} onClick={reset}>
               Annuler
             </Button>

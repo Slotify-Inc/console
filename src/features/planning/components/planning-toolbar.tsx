@@ -58,7 +58,7 @@ export function PlanningToolbar({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <div className="flex items-center rounded-lg border p-0.5">
+        <div className="flex items-center sm:rounded-lg sm:border sm:p-0.5">
           <Button
             variant="ghost"
             size="icon"
@@ -67,7 +67,7 @@ export function PlanningToolbar({
           >
             <ChevronLeftIcon />
           </Button>
-          <Button variant="ghost" disabled={isToday} onClick={onToday}>
+          <Button variant="ghost" className="max-sm:hidden" disabled={isToday} onClick={onToday}>
             Aujourd'hui
           </Button>
           <Button
@@ -88,7 +88,13 @@ export function PlanningToolbar({
           <span className="max-sm:hidden">{label}</span>
         </h2>
 
-        <div className="flex items-center gap-2 max-sm:order-first max-sm:w-full">
+        {!isToday && (
+          <Button variant="outline" size="sm" className="rounded-full sm:hidden" onClick={onToday}>
+            Aujourd'hui
+          </Button>
+        )}
+
+        <div className="flex items-center gap-2 max-sm:contents">
           {onViewChange && (
             <Tabs value={view} onValueChange={onViewChange}>
               <TabsList>
@@ -98,20 +104,32 @@ export function PlanningToolbar({
             </Tabs>
           )}
           {businesses.length > 1 && (
-            <PlanningBusinessSelect
-              businesses={businesses}
-              value={businessId}
-              onChange={onBusinessChange}
-            />
+            <div className="max-sm:order-first max-sm:w-full">
+              <PlanningBusinessSelect
+                businesses={businesses}
+                value={businessId}
+                onChange={onBusinessChange}
+              />
+            </div>
           )}
           <Button
             variant="outline"
-            className="max-sm:ml-auto"
+            className="max-sm:hidden"
             disabled={employees.length === 0}
             onClick={onAdd}
           >
             <PlusIcon data-icon="inline-start" />
             Ajouter
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label="Ajouter"
+            className="rounded-full sm:hidden"
+            disabled={employees.length === 0}
+            onClick={onAdd}
+          >
+            <PlusIcon />
           </Button>
         </div>
       </div>
@@ -129,7 +147,7 @@ export function PlanningToolbar({
             className={`${CHIP} snap-start`}
             onClick={() => onSelectionChange(undefined)}
           >
-            Tous les collaborateurs
+            Tous<span className="max-sm:hidden"> les collaborateurs</span>
           </Button>
           {employees.map((employee) => (
             <Button

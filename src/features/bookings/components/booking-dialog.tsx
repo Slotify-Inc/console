@@ -3,6 +3,11 @@ import { Schema } from "effect";
 import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
+import {
+  SHEET_DIALOG,
+  SHEET_DIALOG_BODY,
+  SHEET_DIALOG_FORM,
+} from "@/components/common/sheet-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -40,9 +45,6 @@ import type { CustomerOption } from "@/features/customers/types/customer.types";
 import type { Employee } from "@/features/employees/types/employee.types";
 import { getErrorMessage, isApiError } from "@/lib/api/api-error";
 import { formatDuration } from "@/lib/utils/format";
-
-export const SHEET_DIALOG =
-  "max-h-[calc(100dvh-2rem)] gap-5 flex flex-col overflow-hidden sm:max-h-[min(40rem,calc(100dvh-8rem))] max-sm:top-auto max-sm:bottom-0 max-sm:max-w-full max-sm:translate-y-0 max-sm:rounded-b-none max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-md max-sm:data-open:slide-in-from-bottom-10 max-sm:data-open:zoom-in-100 max-sm:data-closed:slide-out-to-bottom-10 max-sm:data-closed:zoom-out-100";
 
 const appointmentResolver = standardSchemaResolver(
   Schema.toStandardSchemaV1(appointmentFormSchema),
@@ -241,8 +243,8 @@ function AppointmentForm({ businessId, employees, services, draft, onDone }: For
   );
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-col gap-5">
-      <FieldGroup className="-mx-1 -my-5 min-h-0 overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,transparent,black_1.25rem,black_calc(100%-1.25rem),transparent)] px-1 py-5">
+    <form onSubmit={onSubmit} noValidate className={SHEET_DIALOG_FORM}>
+      <FieldGroup className={SHEET_DIALOG_BODY}>
         <Controller
           name="serviceId"
           control={form.control}
@@ -469,8 +471,8 @@ function BlockForm({
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-col gap-5">
-      <FieldGroup className="-mx-1 -my-5 min-h-0 overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,transparent,black_1.25rem,black_calc(100%-1.25rem),transparent)] px-1 py-5">
+    <form onSubmit={onSubmit} noValidate className={SHEET_DIALOG_FORM}>
+      <FieldGroup className={SHEET_DIALOG_BODY}>
         <Controller
           name="employeeId"
           control={form.control}

@@ -106,7 +106,7 @@ export function DashboardBoard({ businesses, businessId, onBusinessChange }: Das
         />
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+        <div className="grid lg:col-span-2">
           <TodayAgenda
             businessId={businessId}
             appointments={stats.today}
@@ -119,7 +119,7 @@ export function DashboardBoard({ businesses, businessId, onBusinessChange }: Das
         <TeamLoad load={stats.load} />
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+        <div className="grid lg:col-span-2">
           <ActivityChart activity={stats.activity} today={today} />
         </div>
         <TopServices services={stats.topServices} serviceNames={serviceNames} />

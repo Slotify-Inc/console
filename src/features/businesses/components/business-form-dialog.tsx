@@ -4,6 +4,11 @@ import { Schema } from "effect";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { Controller, useForm } from "react-hook-form";
+import {
+  SHEET_DIALOG,
+  SHEET_DIALOG_BODY,
+  SHEET_DIALOG_FORM,
+} from "@/components/common/sheet-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -37,7 +42,7 @@ export function BusinessFormDialog({ business, trigger }: BusinessFormDialogProp
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={trigger} />
       {/* A bottom sheet on phones, a centered dialog from sm up. */}
-      <DialogContent className="gap-5 max-sm:top-auto max-sm:bottom-0 max-sm:max-w-full max-sm:translate-y-0 max-sm:rounded-b-none max-sm:pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-md max-sm:data-open:slide-in-from-bottom-10 max-sm:data-open:zoom-in-100 max-sm:data-closed:slide-out-to-bottom-10 max-sm:data-closed:zoom-out-100">
+      <DialogContent className={SHEET_DIALOG}>
         <DialogHeader>
           <DialogTitle className="text-lg font-semibold tracking-tight">
             {business ? "Modifier le business" : "Nouveau business"}
@@ -82,8 +87,8 @@ function BusinessForm({ business, onDone }: { business?: Business; onDone: () =>
   );
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-      <FieldGroup>
+    <form onSubmit={onSubmit} noValidate className={SHEET_DIALOG_FORM}>
+      <FieldGroup className={SHEET_DIALOG_BODY}>
         <Controller
           name="name"
           control={form.control}

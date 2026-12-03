@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { PencilIcon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -21,7 +22,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { FieldError } from "@/components/ui/field";
-import { SHEET_DIALOG } from "@/features/bookings/components/booking-dialog";
+import { SHEET_DIALOG, SHEET_DIALOG_BODY } from "@/components/common/sheet-dialog";
 import { useDeleteBooking } from "@/features/bookings/hooks/use-delete-booking";
 import type { Booking } from "@/features/bookings/types/booking.types";
 import { getErrorMessage } from "@/lib/api/api-error";
@@ -93,7 +94,12 @@ function Details({
         <DialogTitle className="text-lg font-semibold tracking-tight">{summary.title}</DialogTitle>
         <DialogDescription className="first-letter:uppercase">{summary.when}</DialogDescription>
       </DialogHeader>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+      <dl
+        className={cn(
+          SHEET_DIALOG_BODY,
+          "grid grid-cols-[auto_1fr] content-start gap-x-6 gap-y-2 text-sm",
+        )}
+      >
         {rows.map((row) => (
           <div key={row.label} className="contents">
             <dt className="text-muted-foreground">{row.label}</dt>

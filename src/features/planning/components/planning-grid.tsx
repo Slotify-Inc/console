@@ -105,12 +105,21 @@ export function PlanningGrid({
       : undefined;
   const scrollRef = useRef<HTMLDivElement>(null);
   const showsToday = dates.includes(today);
+  const starts = columns.flatMap(({ intervals }) => intervals.map(({ start }) => start));
+  const workStart = starts.length > 0 ? Math.min(...starts) : undefined;
+  const scrollKey = `${dates.join()}|${employees.map(({ id }) => id).join()}`;
   useEffect(() => {
     const el = scrollRef.current;
-    if (!el || !showsToday) return;
-    const offset = ((nowMinutesIn(timeZone) - from * 60) / 60) * HOUR_HEIGHT;
-    el.scrollTop = offset - el.clientHeight / 3;
-  }, [showsToday, timeZone, from]);
+    if (!el) return;
+    const nowMinutes = nowMinutesIn(timeZone);
+    const target =
+      showsToday && (workStart === undefined || nowMinutes >= workStart)
+        ? nowMinutes - (el.clientHeight / 3 / HOUR_HEIGHT) * 60
+        : workStart !== undefined
+          ? workStart - 30
+          : undefined;
+    if (target !== undefined) el.scrollTop = ((target - from * 60) / 60) * HOUR_HEIGHT;
+  }, [scrollKey, showsToday, timeZone, from, workStart]);
   const y = (minutes: number) => ((minutes - from * 60) / 60) * HOUR_HEIGHT;
 
   return (
@@ -284,10 +293,10 @@ export function PlanningGrid({
                   title={[title, service, range].filter(Boolean).join(" · ")}
                   className={cn(
                     "absolute inset-x-0.5 z-[5] flex min-h-3 flex-col overflow-hidden rounded-md border text-left text-xs leading-tight outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    compact
-                      ? "p-0.5"
-                      : short
-                        ? "flex-row items-center gap-1.5 px-1.5"
+                    short
+                      ? "flex-row items-center gap-1.5 px-1.5"
+                      : compact
+                        ? "px-1 py-0.5"
                         : "px-1.5 py-1",
                     !isAppointment && "text-muted-foreground",
                   )}
@@ -307,20 +316,15 @@ export function PlanningGrid({
                     onBookingClick(booking);
                   }}
                 >
-                  {!compact && (
-                    <>
-                      <span className="truncate font-medium">{title}</span>
-                      {!allDay && (
-                        <span className="truncate font-mono text-[0.65rem] tabular-nums opacity-80">
-                          {range}
-                        </span>
-                      )}
-                      {service && !short && (
-                        <span className="truncate text-[0.7rem] opacity-80">{service}</span>
-                      )}
-                    </>
+                  <span className="truncate font-medium">{title}</span>
+                  {!allDay && !(compact && short) && (
+                    <span className="truncate font-mono text-[0.65rem] tabular-nums opacity-80">
+                      {range}
+                    </span>
                   )}
-                  {compact && <span className="sr-only">{title}</span>}
+                  {service && !short && !compact && (
+                    <span className="truncate text-[0.7rem] opacity-80">{service}</span>
+                  )}
                 </button>
               );
             })}
