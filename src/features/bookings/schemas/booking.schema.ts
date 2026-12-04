@@ -1,5 +1,7 @@
 import { Schema } from "effect";
 
+export const paymentMethodSchema = Schema.Literals(["cash", "card", "check"]);
+
 export const bookingSchema = Schema.Struct({
   id: Schema.String,
   employeeId: Schema.String,
@@ -11,6 +13,13 @@ export const bookingSchema = Schema.Struct({
   note: Schema.String,
   startsAt: Schema.String,
   endsAt: Schema.String,
+  payment: Schema.NullOr(
+    Schema.Struct({
+      amountCents: Schema.Number,
+      method: paymentMethodSchema,
+      paidAt: Schema.String,
+    }),
+  ),
 });
 
 export const bookingListSchema = Schema.Array(bookingSchema);

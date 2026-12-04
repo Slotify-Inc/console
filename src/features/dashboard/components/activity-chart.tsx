@@ -17,8 +17,8 @@ export function ActivityChart({ activity, today }: ActivityChartProps) {
     >
       <div className="flex gap-3">
         <div className="flex h-40 flex-col justify-between pb-6 text-right font-mono text-xs text-muted-foreground tabular-nums">
-          <span>{max}</span>
-          <span>0</span>
+          <span className="-translate-y-1/2">{max}</span>
+          <span className="translate-y-1/2">0</span>
         </div>
         <ol className="flex h-40 flex-1 items-end gap-0.5 sm:gap-1">
           {activity.map(({ date, count }) => {

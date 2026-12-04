@@ -27,7 +27,7 @@ const nameSchema = Schema.Trim.check(
 
 export const categoryFormSchema = Schema.Struct({ name: nameSchema });
 
-const PRICE_PATTERN = /^\d{1,5}([.,]\d{1,2})?$/;
+export const PRICE_PATTERN = /^\d{1,5}([.,]\d{1,2})?$/;
 
 export const serviceFormSchema = Schema.Struct({
   name: nameSchema,

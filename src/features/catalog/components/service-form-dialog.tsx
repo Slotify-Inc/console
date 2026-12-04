@@ -40,7 +40,7 @@ import { useSaveService } from "@/features/catalog/hooks/use-save-service";
 import { serviceFormSchema } from "@/features/catalog/schemas/catalog.schema";
 import type { Service, ServiceCategory } from "@/features/catalog/types/catalog.types";
 import { getErrorMessage, isApiError } from "@/lib/api/api-error";
-import { formatDuration } from "@/lib/utils/format";
+import { formatDuration, toCents, toPriceInput } from "@/lib/utils/format";
 
 const resolver = standardSchemaResolver(Schema.toStandardSchemaV1(serviceFormSchema));
 
@@ -50,11 +50,6 @@ const DURATIONS = Array.from({ length: 96 }, (_, i) => {
   const minutes = (i + 1) * 5;
   return { value: String(minutes), label: formatDuration(minutes) };
 });
-
-const toPriceInput = (cents: number) =>
-  cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2).replace(".", ",");
-
-const toCents = (price: string) => Math.round(Number(price.replace(",", ".")) * 100);
 
 type ServiceFormDialogProps = {
   businessId: string;

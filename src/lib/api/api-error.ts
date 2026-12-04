@@ -14,6 +14,7 @@ const decodeErrorBody = Schema.decodeUnknownOption(errorBodySchema);
 const MESSAGES: Record<string, string> = {
   UnauthorizedError: "Session expirée, reconnectez-vous.",
   ForbiddenError: "Action réservée aux administrateurs.",
+  BookingPaidError: "Ce rendez-vous est encaissé : annulez d’abord l’encaissement.",
 };
 
 export class ApiError extends Error {

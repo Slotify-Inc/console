@@ -107,6 +107,7 @@ export function PlanningBoard({ businesses, businessId, state, onChange }: Plann
         members.find((member) => member.id === booking.employeeId)?.name ??
         "Collaborateur supprimé",
       serviceName: booking.serviceId ? serviceNames.get(booking.serviceId) : undefined,
+      servicePriceCents: services.find((service) => service.id === booking.serviceId)?.priceCents,
     };
   };
   const isToday = dates.includes(today);

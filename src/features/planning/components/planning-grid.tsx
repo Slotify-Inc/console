@@ -1,3 +1,4 @@
+import { BadgeCheckIcon } from "lucide-react";
 import { cn } from "cn";
 import { useEffect, useRef, useState } from "react";
 import type { Booking, BookingDraft } from "@/features/bookings/types/booking.types";
@@ -290,7 +291,9 @@ export function PlanningGrid({
                 <button
                   key={booking.id}
                   type="button"
-                  title={[title, service, range].filter(Boolean).join(" · ")}
+                  title={[title, service, range, booking.payment && "Encaissé"]
+                    .filter(Boolean)
+                    .join(" · ")}
                   className={cn(
                     "absolute inset-x-0.5 z-[5] flex min-h-3 flex-col overflow-hidden rounded-md border text-left text-xs leading-tight outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     short
@@ -315,7 +318,15 @@ export function PlanningGrid({
                     onBookingClick(booking);
                   }}
                 >
-                  <span className="truncate font-medium">{title}</span>
+                  <span className="flex min-w-0 items-center gap-1 font-medium">
+                    <span className="truncate">{title}</span>
+                    {booking.payment && (
+                      <BadgeCheckIcon
+                        aria-label="Encaissé"
+                        className="size-3 shrink-0 opacity-70"
+                      />
+                    )}
+                  </span>
                   {!allDay && !(compact && short) && (
                     <span className="truncate font-mono text-[0.65rem] tabular-nums opacity-80">
                       {range}

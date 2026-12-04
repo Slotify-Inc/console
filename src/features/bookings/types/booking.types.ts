@@ -2,9 +2,14 @@ import type {
   appointmentFormSchema,
   blockFormSchema,
   bookingSchema,
+  paymentMethodSchema,
 } from "@/features/bookings/schemas/booking.schema";
 
 export type Booking = typeof bookingSchema.Type;
+
+export type PaymentMethod = typeof paymentMethodSchema.Type;
+
+export type PaymentInput = { amountCents: number; method: PaymentMethod };
 
 export type AppointmentFormValues = typeof appointmentFormSchema.Type;
 
