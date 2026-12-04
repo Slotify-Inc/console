@@ -25,7 +25,7 @@ import { Switch } from "@/components/ui/switch";
 import type { Business } from "@/features/businesses/types/business.types";
 import type { Catalog } from "@/features/catalog/types/catalog.types";
 import { ColorPicker } from "@/features/employees/components/color-picker";
-import { DeleteEmployeeDialog } from "@/features/employees/components/delete-employee-dialog";
+import { DeleteEmployeeFooter } from "@/features/employees/components/delete-employee-footer";
 import { EmployeeHours } from "@/features/employees/components/employee-hours";
 import { ServicesPicker } from "@/features/employees/components/services-picker";
 import { useSaveEmployee } from "@/features/employees/hooks/use-save-employee";
@@ -145,6 +145,15 @@ function EmployeeForm({
     }),
   );
 
+  const actions = (
+    <>
+      <DialogClose render={<Button variant="outline" size="lg" />}>Annuler</DialogClose>
+      <Button type="submit" size="lg" disabled={saveEmployee.isPending}>
+        {saveEmployee.isPending ? "Enregistrement…" : employee ? "Enregistrer" : "Ajouter"}
+      </Button>
+    </>
+  );
+
   return (
     <form onSubmit={onSubmit} noValidate hidden={hidden} className={SHEET_DIALOG_FORM}>
       <FieldGroup className={SHEET_DIALOG_BODY}>
@@ -222,15 +231,13 @@ function EmployeeForm({
           <FieldError>{getErrorMessage(saveEmployee.error)}</FieldError>
         )}
       </FieldGroup>
-      <DialogFooter>
-        {employee && (
-          <DeleteEmployeeDialog businessId={businessId} employee={employee} onDeleted={onDone} />
-        )}
-        <DialogClose render={<Button variant="outline" size="lg" />}>Annuler</DialogClose>
-        <Button type="submit" size="lg" disabled={saveEmployee.isPending}>
-          {saveEmployee.isPending ? "Enregistrement…" : employee ? "Enregistrer" : "Ajouter"}
-        </Button>
-      </DialogFooter>
+      {employee ? (
+        <DeleteEmployeeFooter businessId={businessId} employee={employee} onDeleted={onDone}>
+          {actions}
+        </DeleteEmployeeFooter>
+      ) : (
+        <DialogFooter>{actions}</DialogFooter>
+      )}
     </form>
   );
 }

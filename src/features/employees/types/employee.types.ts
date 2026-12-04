@@ -5,6 +5,6 @@ import type {
 
 export type Employee = typeof employeeSchema.Type;
 
-export type EmployeeInput = Omit<Employee, "id">;
+export type EmployeeInput = Omit<Employee, "id" | "archived">;
 
 export type EmployeeFormValues = typeof employeeFormSchema.Type;

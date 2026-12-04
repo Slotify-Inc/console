@@ -74,6 +74,7 @@ export function AccountingBoard({
   const services = [
     ...catalog.categories.flatMap((category) => category.services),
     ...catalog.uncategorized,
+    ...catalog.archived,
   ];
   const member = (id: string) => members.find((item) => item.id === id);
   const memberName = (id: string) => member(id)?.name ?? "Collaborateur supprimé";

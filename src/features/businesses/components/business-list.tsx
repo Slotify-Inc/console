@@ -1,11 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronRightIcon, PlusIcon } from "lucide-react";
+import { toast } from "sonner";
+import { ArchivedSection } from "@/components/common/archived-section";
 import { EmptyState } from "@/components/common/empty-state";
 import { Button } from "@/components/ui/button";
 import { BusinessFormDialog } from "@/features/businesses/components/business-form-dialog";
+import { useArchivedBusinesses } from "@/features/businesses/hooks/use-archived-businesses";
+import { useRestoreBusiness } from "@/features/businesses/hooks/use-restore-business";
 import { useReorderBusinesses } from "@/features/businesses/hooks/use-reorder-businesses";
 import { SortableItem, SortableList } from "@/features/catalog/components/sortable-list";
 import type { BusinessLite } from "@/features/businesses/types/business.types";
+import { getErrorMessage } from "@/lib/api/api-error";
 
 type BusinessListProps = { businesses: readonly BusinessLite[] };
 
@@ -58,25 +63,48 @@ function SortableBusinessList({ businesses }: BusinessListProps) {
   );
 }
 
-export function BusinessList({ businesses }: BusinessListProps) {
-  if (businesses.length === 0) {
-    return (
-      <EmptyState
-        title="Aucun business"
-        description="Créez le premier pour commencer."
-        action={
-          <BusinessFormDialog
-            trigger={
-              <Button size="lg">
-                <PlusIcon data-icon="inline-start" />
-                Nouveau business
-              </Button>
-            }
-          />
-        }
-      />
-    );
-  }
+function ArchivedBusinesses() {
+  const { data: archived = [] } = useArchivedBusinesses();
+  const restore = useRestoreBusiness();
 
-  return <SortableBusinessList businesses={businesses} />;
+  return (
+    <ArchivedSection
+      items={archived}
+      restoringId={restore.isPending ? restore.variables : undefined}
+      onRestore={(business) =>
+        restore.mutate(business.id, {
+          onSuccess: () => toast.success("Business restauré", { description: business.name }),
+          onError: (error) => toast.error(getErrorMessage(error)),
+        })
+      }
+    />
+  );
+}
+
+export function BusinessList({ businesses }: BusinessListProps) {
+  return (
+    <div className="flex flex-col gap-6">
+      {businesses.length === 0 ? <NoBusiness /> : <SortableBusinessList businesses={businesses} />}
+      <ArchivedBusinesses />
+    </div>
+  );
+}
+
+function NoBusiness() {
+  return (
+    <EmptyState
+      title="Aucun business"
+      description="Créez le premier pour commencer."
+      action={
+        <BusinessFormDialog
+          trigger={
+            <Button size="lg">
+              <PlusIcon data-icon="inline-start" />
+              Nouveau business
+            </Button>
+          }
+        />
+      }
+    />
+  );
 }

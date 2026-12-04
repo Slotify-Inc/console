@@ -1,5 +1,7 @@
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
+import { ArchivedSection } from "@/components/common/archived-section";
 import { EmptyState } from "@/components/common/empty-state";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -9,13 +11,18 @@ import { useCatalog } from "@/features/catalog/hooks/use-catalog";
 import { EmployeeFormDialog } from "@/features/employees/components/employee-form-dialog";
 import { EmployeeRow } from "@/features/employees/components/employee-row";
 import { useEmployees } from "@/features/employees/hooks/use-employees";
+import { useRestoreEmployee } from "@/features/employees/hooks/use-restore-employee";
 import { useReorderEmployees } from "@/features/employees/hooks/use-reorder-employees";
 import { EMPLOYEE_COLORS } from "@/features/employees/schemas/employee.schema";
+import { getErrorMessage } from "@/lib/api/api-error";
 
 type FormDialogState = { id?: string };
 
 export function EmployeesPanel({ business }: { business: Business }) {
-  const { data: employees } = useEmployees(business.id);
+  const { data: all } = useEmployees(business.id);
+  const employees = all.filter((employee) => !employee.archived);
+  const archived = all.filter((employee) => employee.archived);
+  const restore = useRestoreEmployee(business.id);
   const { data: catalog } = useCatalog(business.id);
   const reorder = useReorderEmployees(business.id);
   const [formDialog, setFormDialog] = useState<FormDialogState | null>(null);
@@ -74,6 +81,18 @@ export function EmployeesPanel({ business }: { business: Business }) {
           </p>
         </>
       )}
+
+      <ArchivedSection
+        items={archived}
+        restoringId={restore.isPending ? restore.variables : undefined}
+        onRestore={(employee) =>
+          restore.mutate(employee.id, {
+            onSuccess: () =>
+              toast.success("Collaborateur restauré", { description: employee.name }),
+            onError: (error) => toast.error(getErrorMessage(error)),
+          })
+        }
+      />
 
       <EmployeeFormDialog
         key={formDialog?.id ?? "new"}

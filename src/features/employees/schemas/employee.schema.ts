@@ -21,6 +21,7 @@ export const employeeSchema = Schema.Struct({
   active: Schema.Boolean,
   openingHours: Schema.NullOr(businessSchema.fields.openingHours),
   serviceIds: Schema.Array(Schema.String),
+  archived: Schema.Boolean,
 });
 
 export const employeeListSchema = Schema.Array(employeeSchema);

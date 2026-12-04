@@ -1,6 +1,8 @@
 import { EllipsisIcon, FolderPlusIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { toast } from "sonner";
+import { ArchivedSection } from "@/components/common/archived-section";
 import { EmptyState } from "@/components/common/empty-state";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -17,6 +19,9 @@ import { ServiceRow } from "@/features/catalog/components/service-row";
 import { SortableItem, SortableList } from "@/features/catalog/components/sortable-list";
 import { useCatalog } from "@/features/catalog/hooks/use-catalog";
 import { useReorderCatalog } from "@/features/catalog/hooks/use-reorder-catalog";
+import { useRestoreService } from "@/features/catalog/hooks/use-restore-service";
+import { getErrorMessage } from "@/lib/api/api-error";
+import { formatDuration, formatPrice } from "@/lib/utils/format";
 import type {
   CatalogSection,
   Service,
@@ -30,6 +35,7 @@ type DeleteDialogState = { section: CatalogSection };
 export function CatalogPanel({ businessId }: { businessId: string }) {
   const { data: catalog } = useCatalog(businessId);
   const reorder = useReorderCatalog(businessId);
+  const restore = useRestoreService(businessId);
   const [serviceDialog, setServiceDialog] = useState<ServiceDialogState | null>(null);
   const [categoryDialog, setCategoryDialog] = useState<CategoryDialogState | null>(null);
   const [deleteDialog, setDeleteDialog] = useState<DeleteDialogState | null>(null);
@@ -137,6 +143,21 @@ export function CatalogPanel({ businessId }: { businessId: string }) {
           Glissez les poignées pour changer l'ordre affiché aux clients.
         </p>
       )}
+
+      <ArchivedSection
+        items={catalog.archived.map((service) => ({
+          id: service.id,
+          name: service.name,
+          description: `${formatDuration(service.durationMinutes)} · ${formatPrice(service.priceCents)}`,
+        }))}
+        restoringId={restore.isPending ? restore.variables : undefined}
+        onRestore={(service) =>
+          restore.mutate(service.id, {
+            onSuccess: () => toast.success("Prestation restaurée", { description: service.name }),
+            onError: (error) => toast.error(getErrorMessage(error)),
+          })
+        }
+      />
 
       <ServiceFormDialog
         businessId={businessId}

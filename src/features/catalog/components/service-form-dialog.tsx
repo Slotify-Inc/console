@@ -35,7 +35,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { DeleteServiceDialog } from "@/features/catalog/components/delete-service-dialog";
+import { DeleteServiceFooter } from "@/features/catalog/components/delete-service-footer";
 import { useSaveService } from "@/features/catalog/hooks/use-save-service";
 import { serviceFormSchema } from "@/features/catalog/schemas/catalog.schema";
 import type { Service, ServiceCategory } from "@/features/catalog/types/catalog.types";
@@ -123,6 +123,15 @@ function ServiceForm({ businessId, categories, service, categoryId, onDone }: Se
         },
       },
     ),
+  );
+
+  const actions = (
+    <>
+      <DialogClose render={<Button variant="outline" size="lg" />}>Annuler</DialogClose>
+      <Button type="submit" size="lg" disabled={saveService.isPending}>
+        {saveService.isPending ? "Enregistrement…" : service ? "Enregistrer" : "Créer"}
+      </Button>
+    </>
   );
 
   return (
@@ -291,15 +300,13 @@ function ServiceForm({ businessId, categories, service, categoryId, onDone }: Se
           <FieldError>{getErrorMessage(saveService.error)}</FieldError>
         )}
       </FieldGroup>
-      <DialogFooter>
-        {service && (
-          <DeleteServiceDialog businessId={businessId} service={service} onDeleted={onDone} />
-        )}
-        <DialogClose render={<Button variant="outline" size="lg" />}>Annuler</DialogClose>
-        <Button type="submit" size="lg" disabled={saveService.isPending}>
-          {saveService.isPending ? "Enregistrement…" : service ? "Enregistrer" : "Créer"}
-        </Button>
-      </DialogFooter>
+      {service ? (
+        <DeleteServiceFooter businessId={businessId} service={service} onDeleted={onDone}>
+          {actions}
+        </DeleteServiceFooter>
+      ) : (
+        <DialogFooter>{actions}</DialogFooter>
+      )}
     </form>
   );
 }

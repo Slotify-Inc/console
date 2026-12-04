@@ -1,24 +1,14 @@
 import { cn } from "cn";
-import { PencilIcon, Trash2Icon } from "lucide-react";
+import { PencilIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { ConfirmFooter } from "@/components/common/confirm-footer";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogClose,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -162,66 +152,32 @@ function Details({
           />
         )}
       </div>
-      <DialogFooter>
-        <AlertDialog onOpenChange={(open) => !open && deleteBooking.reset()}>
-          <AlertDialogTrigger
-            render={
-              <Button
-                type="button"
-                variant="ghost"
-                size="lg"
-                className="text-destructive sm:mr-auto"
-              >
-                <Trash2Icon data-icon="inline-start" />
-                {isAppointment ? "Annuler le rendez-vous" : "Supprimer"}
-              </Button>
-            }
-          />
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>
-                {isAppointment ? "Annuler ce rendez-vous ?" : "Supprimer cette indisponibilité ?"}
-              </AlertDialogTitle>
-              <AlertDialogDescription>
-                {isAppointment
-                  ? "Le créneau redeviendra réservable. Le client n'est pas prévenu automatiquement."
-                  : "Le collaborateur redeviendra réservable sur cette plage."}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            {deleteBooking.isError && (
-              <FieldError>{getErrorMessage(deleteBooking.error)}</FieldError>
-            )}
-            <AlertDialogFooter>
-              <AlertDialogCancel disabled={deleteBooking.isPending}>Retour</AlertDialogCancel>
-              <Button
-                variant="destructive"
-                disabled={deleteBooking.isPending}
-                onClick={() =>
-                  deleteBooking.mutate(undefined, {
-                    onSuccess: () => {
-                      toast.success(
-                        isAppointment ? "Rendez-vous annulé" : "Indisponibilité supprimée",
-                      );
-                      onDeleted();
-                    },
-                  })
-                }
-              >
-                {deleteBooking.isPending
-                  ? "Suppression…"
-                  : isAppointment
-                    ? "Annuler le rendez-vous"
-                    : "Supprimer"}
-              </Button>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+      <ConfirmFooter
+        label={isAppointment ? "Annuler le rendez-vous" : "Supprimer"}
+        title={isAppointment ? "Annuler ce rendez-vous ?" : "Supprimer cette indisponibilité ?"}
+        description={
+          isAppointment
+            ? "Le créneau redeviendra réservable. Le client n'est pas prévenu automatiquement."
+            : "Le collaborateur redeviendra réservable sur cette plage."
+        }
+        pending={deleteBooking.isPending}
+        error={deleteBooking.error}
+        onCancel={deleteBooking.reset}
+        onConfirm={() =>
+          deleteBooking.mutate(undefined, {
+            onSuccess: () => {
+              toast.success(isAppointment ? "Rendez-vous annulé" : "Indisponibilité supprimée");
+              onDeleted();
+            },
+          })
+        }
+      >
         <DialogClose render={<Button variant="outline" size="lg" />}>Fermer</DialogClose>
         <Button size="lg" variant={canPay ? "outline" : "default"} onClick={onEdit}>
           <PencilIcon data-icon="inline-start" />
           Modifier
         </Button>
-      </DialogFooter>
+      </ConfirmFooter>
     </>
   );
 }

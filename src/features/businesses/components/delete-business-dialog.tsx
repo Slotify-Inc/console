@@ -35,7 +35,9 @@ export function DeleteBusinessDialog({ business }: { business: Business }) {
         <AlertDialogHeader>
           <AlertDialogTitle>Supprimer « {business.name} » ?</AlertDialogTitle>
           <AlertDialogDescription>
-            Ce business sera définitivement supprimé. Cette action est irréversible.
+            S’il a déjà eu des rendez-vous, il sera archivé : son historique et ses encaissements
+            sont conservés et vous pourrez le restaurer depuis la liste des business. Sinon, il sera
+            supprimé définitivement.
           </AlertDialogDescription>
         </AlertDialogHeader>
         {deleteBusiness.isError && <FieldError>{getErrorMessage(deleteBusiness.error)}</FieldError>}
@@ -46,8 +48,10 @@ export function DeleteBusinessDialog({ business }: { business: Business }) {
             disabled={deleteBusiness.isPending}
             onClick={() =>
               deleteBusiness.mutate(undefined, {
-                onSuccess: () => {
-                  toast.success("Business supprimé", { description: business.name });
+                onSuccess: ({ outcome }) => {
+                  toast.success(outcome === "archived" ? "Business archivé" : "Business supprimé", {
+                    description: business.name,
+                  });
                   return navigate({ to: "/businesses", replace: true });
                 },
               })

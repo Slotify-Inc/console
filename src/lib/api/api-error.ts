@@ -14,6 +14,13 @@ const decodeErrorBody = Schema.decodeUnknownOption(errorBodySchema);
 const MESSAGES: Record<string, string> = {
   UnauthorizedError: "Session expirée, reconnectez-vous.",
   ForbiddenError: "Action réservée aux administrateurs.",
+  EmployeeHasUpcomingAppointmentsError:
+    "Ce collaborateur a des rendez-vous à venir : réassignez-les ou annulez-les d’abord.",
+  BusinessHasUpcomingAppointmentsError:
+    "Ce business a des rendez-vous à venir : annulez-les d’abord.",
+  BusinessNameTakenError: "Un business actif porte déjà ce nom : renommez-le avant de restaurer.",
+  EmployeeNameTakenError:
+    "Un collaborateur actif porte déjà ce nom : renommez-le avant de restaurer.",
   BookingPaidError: "Ce rendez-vous est encaissé : annulez d’abord l’encaissement.",
 };
 

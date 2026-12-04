@@ -87,6 +87,7 @@ type BookingDialogProps = {
   businessId: string;
   employees: readonly Employee[];
   services: readonly Service[];
+  archivedServices: readonly Service[];
   draft: BookingDraft | undefined;
   onOpenChange: (open: boolean) => void;
 };
@@ -177,7 +178,14 @@ function EmployeeSelect({
   );
 }
 
-function AppointmentForm({ businessId, employees, services, draft, onDone }: FormProps) {
+function AppointmentForm({
+  businessId,
+  employees,
+  services,
+  archivedServices,
+  draft,
+  onDone,
+}: FormProps) {
   const { booking } = draft;
   const saveAppointment = useSaveAppointment(businessId, booking?.id);
   const form = useForm({
@@ -215,7 +223,10 @@ function AppointmentForm({ businessId, employees, services, draft, onDone }: For
       (employee) =>
         (id === ANY_EMPLOYEE || employee.id === id) && employee.serviceIds.includes(serviceId),
     );
-  const serviceItems = services
+  const serviceItems = [
+    ...services,
+    ...archivedServices.filter((service) => service.id === booking?.serviceId),
+  ]
     .filter((service) => offers(employeeId, service.id))
     .map((service) => ({
       value: service.id,

@@ -40,9 +40,10 @@ export function DashboardBoard({ businesses, businessId, onBusinessChange }: Das
   const services = [
     ...catalog.categories.flatMap((category) => category.services),
     ...catalog.uncategorized,
+    ...catalog.archived,
   ];
   const serviceNames = new Map(services.map((service) => [service.id, service.name]));
-  const active = members.filter((member) => member.active);
+  const active = members.filter((member) => member.active && !member.archived);
   const now = nowMinutesIn(business.timezone);
   const stats = computeDashboard({
     bookings,

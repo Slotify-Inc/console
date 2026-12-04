@@ -51,7 +51,7 @@ export function PlanningBoard({ businesses, businessId, state, onChange }: Plann
   const view = isMobile ? "jour" : (state.view ?? "jour");
   const today = todayIn(business.timezone);
   const date = state.date && isValidDate(state.date) ? state.date : today;
-  const active = members.filter((member) => member.active);
+  const active = members.filter((member) => member.active && !member.archived);
   const filtered = active.filter((member) => state.employees?.includes(member.id));
   const shown = filtered.length > 0 ? filtered : active;
 
@@ -71,7 +71,8 @@ export function PlanningBoard({ businesses, businessId, state, onChange }: Plann
     ...catalog.categories.flatMap((category) => category.services),
     ...catalog.uncategorized,
   ];
-  const serviceNames = new Map(services.map((service) => [service.id, service.name]));
+  const known = [...services, ...catalog.archived];
+  const serviceNames = new Map(known.map((service) => [service.id, service.name]));
   const span = (booking: Booking) => {
     const start = toZoned(booking.startsAt, business.timezone);
     const end = toZoned(booking.endsAt, business.timezone);
@@ -107,7 +108,7 @@ export function PlanningBoard({ businesses, businessId, state, onChange }: Plann
         members.find((member) => member.id === booking.employeeId)?.name ??
         "Collaborateur supprimé",
       serviceName: booking.serviceId ? serviceNames.get(booking.serviceId) : undefined,
-      servicePriceCents: services.find((service) => service.id === booking.serviceId)?.priceCents,
+      servicePriceCents: known.find((service) => service.id === booking.serviceId)?.priceCents,
     };
   };
   const isToday = dates.includes(today);
@@ -188,6 +189,7 @@ export function PlanningBoard({ businesses, businessId, state, onChange }: Plann
         businessId={businessId}
         employees={active}
         services={services}
+        archivedServices={catalog.archived}
         draft={draft}
         onOpenChange={(open) => !open && setDraft(undefined)}
       />

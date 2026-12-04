@@ -287,6 +287,7 @@ export function PlanningGrid({
                 ? "Toute la journée"
                 : `${formatTime(interval.start)} – ${formatTime(interval.end % (24 * 60))}`;
               const short = y(end) - y(start) < 36;
+              const roomy = y(end) - y(start) >= 52;
               return (
                 <button
                   key={booking.id}
@@ -318,7 +319,7 @@ export function PlanningGrid({
                     onBookingClick(booking);
                   }}
                 >
-                  <span className="flex min-w-0 items-center gap-1 font-medium">
+                  <span className="flex min-w-0 shrink-0 items-center gap-1 font-medium">
                     <span className="truncate">{title}</span>
                     {booking.payment && (
                       <BadgeCheckIcon
@@ -328,12 +329,12 @@ export function PlanningGrid({
                     )}
                   </span>
                   {!allDay && !(compact && short) && (
-                    <span className="truncate font-mono text-[0.65rem] tabular-nums opacity-80">
+                    <span className="shrink-0 truncate font-mono text-[0.65rem] tabular-nums opacity-80">
                       {range}
                     </span>
                   )}
-                  {service && !short && !compact && (
-                    <span className="truncate text-[0.7rem] opacity-80">{service}</span>
+                  {service && roomy && !compact && (
+                    <span className="shrink-0 truncate text-[0.7rem] opacity-80">{service}</span>
                   )}
                 </button>
               );

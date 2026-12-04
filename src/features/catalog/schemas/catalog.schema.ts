@@ -18,6 +18,7 @@ export const catalogSchema = Schema.Struct({
     Schema.Struct({ ...serviceCategorySchema.fields, services: Schema.Array(serviceSchema) }),
   ),
   uncategorized: Schema.Array(serviceSchema),
+  archived: Schema.Array(serviceSchema),
 });
 
 const nameSchema = Schema.Trim.check(

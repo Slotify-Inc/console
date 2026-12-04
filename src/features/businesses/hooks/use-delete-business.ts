@@ -9,7 +9,10 @@ export const useDeleteBusiness = (id: string) => {
     mutationFn: () => deleteBusiness(id),
     onSuccess: () => {
       queryClient.removeQueries({ queryKey: businessKeys.detail(id) });
-      return queryClient.invalidateQueries({ queryKey: businessKeys.lists() });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: businessKeys.lists() }),
+        queryClient.invalidateQueries({ queryKey: businessKeys.archived() }),
+      ]);
     },
   });
 };
