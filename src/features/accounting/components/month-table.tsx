@@ -53,7 +53,7 @@ export function MonthTable({ months, total }: MonthTableProps) {
           <TableBody>
             {months.map((month) => (
               <TableRow key={month.month}>
-                <TableCell className="sticky left-0 z-10 bg-card px-4 first-letter:uppercase">
+                <TableCell className="sticky left-0 z-10 bg-card px-4 transition-colors first-letter:uppercase in-[tr:hover]:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))]">
                   {monthName(month.month, "long")}
                 </TableCell>
                 {cells(month)}

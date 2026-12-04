@@ -22,6 +22,8 @@ const MESSAGES: Record<string, string> = {
   EmployeeNameTakenError:
     "Un collaborateur actif porte déjà ce nom : renommez-le avant de restaurer.",
   BookingPaidError: "Ce rendez-vous est encaissé : annulez d’abord l’encaissement.",
+  PaymentClosedError:
+    "Cet encaissement fait partie d’une clôture de caisse : il ne peut plus être modifié.",
 };
 
 export class ApiError extends Error {

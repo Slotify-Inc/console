@@ -3,4 +3,5 @@ export const accountingKeys = {
   business: (businessId: string) => [...accountingKeys.all, businessId] as const,
   year: (businessId: string, year: number) =>
     [...accountingKeys.business(businessId), year] as const,
+  closures: (businessId: string) => [...accountingKeys.business(businessId), "closures"] as const,
 };

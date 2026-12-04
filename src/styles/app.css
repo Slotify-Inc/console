@@ -228,3 +228,9 @@
     flex-basis: 100%;
   }
 }
+
+@media print {
+  body > :not([data-print]) {
+    display: none !important;
+  }
+}

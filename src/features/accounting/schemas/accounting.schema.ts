@@ -26,6 +26,27 @@ export const accountingSchema = Schema.Struct({
   unpaid: Schema.Array(bookingSchema),
 });
 
+const totals = {
+  openedAt: Schema.NullOr(Schema.String),
+  revenueCents: Schema.Number,
+  cashCents: Schema.Number,
+  cardCents: Schema.Number,
+  checkCents: Schema.Number,
+  paidCount: Schema.Number,
+};
+
+export const closureSchema = Schema.Struct({
+  id: Schema.String,
+  number: Schema.Number,
+  closedAt: Schema.String,
+  ...totals,
+});
+
+export const closuresSchema = Schema.Struct({
+  pending: Schema.Struct(totals),
+  closures: Schema.Array(closureSchema),
+});
+
 const optional = <S extends Schema.Top>(schema: S) =>
   Schema.optionalKey(schema.pipe(Schema.catchDecoding(() => Effect.succeedNone)));
 

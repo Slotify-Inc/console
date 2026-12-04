@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/common/page-header";
 import { Button } from "@/components/ui/button";
 import { AccountingBoard } from "@/features/accounting/components/accounting-board";
 import { accountingQueryOptions } from "@/features/accounting/hooks/use-accounting";
+import { closuresQueryOptions } from "@/features/accounting/hooks/use-closures";
 import { accountingSearchSchema } from "@/features/accounting/schemas/accounting.schema";
 import { BusinessFormDialog } from "@/features/businesses/components/business-form-dialog";
 import { businessQueryOptions } from "@/features/businesses/hooks/use-business";
@@ -26,6 +27,7 @@ export const Route = createFileRoute("/_protected/accounting/")({
         queryClient.ensureQueryData(businessQueryOptions(id)),
         queryClient.ensureQueryData(employeesQueryOptions(id)),
         queryClient.ensureQueryData(catalogQueryOptions(id)),
+        queryClient.ensureQueryData(closuresQueryOptions(id)),
       ]);
       const year = deps.year ?? Number(todayIn(business.timezone).slice(0, 4));
       await queryClient.ensureQueryData(accountingQueryOptions(id, year));
@@ -46,7 +48,10 @@ function AccountingPage() {
 
   return (
     <>
-      <PageHeader title="Comptabilité" description="Les encaissements de l’année, mois par mois." />
+      <PageHeader
+        title="Comptabilité"
+        description="Les encaissements de l’année, mois par mois, et les clôtures de caisse."
+      />
       {businessId ? (
         <AccountingBoard
           businesses={businesses}

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { MonthTable } from "@/features/accounting/components/month-table";
 import { PaymentSplit } from "@/features/accounting/components/payment-split";
 import { RevenueChart } from "@/features/accounting/components/revenue-chart";
+import { RegisterClosure } from "@/features/accounting/components/register-closure";
 import { RevenueShares } from "@/features/accounting/components/revenue-shares";
 import { UnpaidList } from "@/features/accounting/components/unpaid-list";
 import { useAccounting } from "@/features/accounting/hooks/use-accounting";
@@ -161,6 +162,11 @@ export function AccountingBoard({
           footer="Rendez-vous passés non réglés"
         />
       </div>
+      <RegisterClosure
+        businessId={businessId}
+        businessName={business.name}
+        timezone={business.timezone}
+      />
       {accounting.unpaid.length > 0 && (
         <UnpaidList
           unpaid={accounting.unpaid}
