@@ -164,7 +164,11 @@
   /* Finger-sized targets on touch screens (44px). */
   @media (pointer: coarse) {
     [data-slot="button"],
-    [data-slot="input"] {
+    [data-slot="input"],
+    [data-slot="select-trigger"],
+    [data-slot="input-group"],
+    [data-slot="dialog-footer"] > *,
+    [data-slot="alert-dialog-footer"] > * {
       min-height: 2.75rem;
     }
     [data-slot="button"][class*="size-"] {
@@ -208,5 +212,19 @@
     [data-slot="dialog-content"][data-nested-dialog-open] {
       scale: 1;
     }
+  }
+}
+
+@media (width < 40rem) {
+  [data-slot="dialog-content"] [data-slot="dialog-footer"] {
+    flex-flow: row wrap;
+  }
+  [data-slot="dialog-content"] [data-slot="dialog-footer"] > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  [data-slot="dialog-content"] [data-slot="dialog-footer"]:has(> :nth-child(3)) > :first-child {
+    order: 1;
+    flex-basis: 100%;
   }
 }

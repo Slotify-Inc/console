@@ -68,7 +68,7 @@ function BusinessPage() {
       >
         <TabsList
           variant="line"
-          className="w-full snap-x scroll-px-4 [scrollbar-width:none] justify-start overflow-x-auto overflow-y-hidden overscroll-x-contain border-b pb-[5px] max-md:-mx-4 max-md:w-[calc(100%+2rem)] max-md:px-4"
+          className="w-full snap-x scroll-px-4 [scrollbar-width:none] justify-start overflow-x-auto overflow-y-hidden overscroll-x-contain border-b pb-[5px] max-md:-mx-4 max-md:w-[calc(100%+2rem)] max-md:mask-r-from-[calc(100%-2.5rem)] max-md:px-4"
         >
           <TabsTrigger value="horaires" className="flex-none snap-start">
             Horaires

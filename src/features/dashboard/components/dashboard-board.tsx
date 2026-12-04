@@ -75,7 +75,7 @@ export function DashboardBoard({ businesses, businessId, onBusinessChange }: Das
           Gérer {businesses.length > 1 ? "" : business.name}
         </Link>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard
           label="Rendez-vous aujourd’hui"
           value={stats.today.length}
@@ -102,7 +102,7 @@ export function DashboardBoard({ businesses, businessId, onBusinessChange }: Das
         <StatCard
           label="Taux d’occupation"
           value={`${occupancy} %`}
-          footer={`${formatDuration(stats.booked)} réservées sur ${formatDuration(stats.available)} · ${customers.total} clients`}
+          footer={`${formatDuration(stats.booked)} réservées sur ${formatDuration(stats.available)} · ${customers.total} client${customers.total > 1 ? "s" : ""}`}
         />
       </div>
       <div className="grid gap-4 lg:grid-cols-3">

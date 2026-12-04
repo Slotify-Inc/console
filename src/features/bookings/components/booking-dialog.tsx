@@ -415,11 +415,16 @@ function AppointmentForm({ businessId, employees, services, draft, onDone }: For
       <DialogFooter>
         <DialogClose render={<Button variant="outline" size="lg" />}>Annuler</DialogClose>
         <Button type="submit" size="lg" disabled={saveAppointment.isPending}>
-          {saveAppointment.isPending
-            ? "Enregistrement…"
-            : booking
-              ? "Enregistrer"
-              : "Ajouter le rendez-vous"}
+          {saveAppointment.isPending ? (
+            "Enregistrement…"
+          ) : booking ? (
+            "Enregistrer"
+          ) : (
+            <>
+              <span className="sm:hidden">Ajouter</span>
+              <span className="max-sm:hidden">Ajouter le rendez-vous</span>
+            </>
+          )}
         </Button>
       </DialogFooter>
     </form>

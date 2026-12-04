@@ -35,8 +35,25 @@ function UserIdentity({ user }: { user: User }) {
   );
 }
 
-export function UserMenu({ user }: { user: User }) {
+function UserMenuItems({ user }: { user: User }) {
   const logout = useLogout();
+  return (
+    <>
+      <DropdownMenuGroup>
+        <DropdownMenuLabel className="flex items-center gap-2 font-normal">
+          <UserIdentity user={user} />
+        </DropdownMenuLabel>
+      </DropdownMenuGroup>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem onClick={() => void logout()}>
+        <LogOutIcon />
+        Se déconnecter
+      </DropdownMenuItem>
+    </>
+  );
+}
+
+export function UserMenu({ user }: { user: User }) {
   const { isMobile } = useSidebar();
 
   return (
@@ -60,16 +77,7 @@ export function UserMenu({ user }: { user: User }) {
             align="end"
             className="w-(--anchor-width) min-w-60"
           >
-            <DropdownMenuGroup>
-              <DropdownMenuLabel className="flex items-center gap-2 font-normal">
-                <UserIdentity user={user} />
-              </DropdownMenuLabel>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => void logout()}>
-              <LogOutIcon />
-              Se déconnecter
-            </DropdownMenuItem>
+            <UserMenuItems user={user} />
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

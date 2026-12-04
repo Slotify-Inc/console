@@ -23,7 +23,7 @@ export function AppShell({ user, children }: { user: User; children: ReactNode }
               orientation="vertical"
               className="mr-1 md:hidden data-vertical:h-4 data-vertical:self-center"
             />
-            <Link to="/" aria-label="Slotify" className="md:hidden">
+            <Link to="/" aria-label="Slotify, tableau de bord" className="md:hidden">
               <LogoSymbol className="size-5" />
             </Link>
             <div className="ml-auto">
