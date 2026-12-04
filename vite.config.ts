@@ -7,6 +7,7 @@ import tailwindcss from "@tailwindcss/vite";
 const config = defineConfig(({ command }) => ({
   resolve: { tsconfigPaths: true },
   server: {
+    allowedHosts: ["front.localcan.arekkusu.dev"],
     port: 5173,
     strictPort: true,
     // The API has no CORS: the browser talks to it through this origin.

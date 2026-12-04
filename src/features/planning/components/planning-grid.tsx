@@ -125,7 +125,7 @@ export function PlanningGrid({
   return (
     <div
       ref={scrollRef}
-      className="min-h-0 flex-1 overflow-auto overscroll-contain rounded-2xl border"
+      className="flex min-h-0 flex-1 flex-col overflow-auto overscroll-contain rounded-2xl border"
     >
       <div className="sticky top-0 z-30 w-full min-w-fit border-b bg-background/85 backdrop-blur-xl backdrop-saturate-150">
         {view === "semaine" && (
@@ -202,8 +202,8 @@ export function PlanningGrid({
         )}
       </div>
 
-      <div className="grid w-full min-w-fit" style={{ gridTemplateColumns: template }}>
-        <div className="sticky left-0 z-20 bg-background" style={{ height }}>
+      <div className="grid w-full min-w-fit flex-1" style={{ gridTemplateColumns: template }}>
+        <div className="sticky left-0 z-20 bg-background" style={{ minHeight: height }}>
           {[...hours, to].map((hour) => (
             <span
               key={hour}
@@ -235,7 +235,7 @@ export function PlanningGrid({
           <div
             key={`${date}-${employee.id}`}
             className={cn("relative", separated(i) && "border-l")}
-            style={{ height, ...OFF_HOURS }}
+            style={{ minHeight: height, ...OFF_HOURS }}
           >
             {intervals.map((interval) => (
               <div
