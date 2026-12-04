@@ -21,6 +21,17 @@ import {
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
+  Combobox,
+  ComboboxCollection,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxLabel,
+  ComboboxList,
+} from "@/components/ui/combobox";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -39,12 +50,12 @@ import {
 import { useSaveAppointment, useSaveBlock } from "@/features/bookings/hooks/use-save-booking";
 import { appointmentFormSchema, blockFormSchema } from "@/features/bookings/schemas/booking.schema";
 import type { BookingDraft } from "@/features/bookings/types/booking.types";
-import type { Service } from "@/features/catalog/types/catalog.types";
+import type { Service, ServiceCategory } from "@/features/catalog/types/catalog.types";
 import { CustomerCombobox } from "@/features/customers/components/customer-combobox";
 import type { CustomerOption } from "@/features/customers/types/customer.types";
 import type { Employee } from "@/features/employees/types/employee.types";
 import { getErrorMessage, isApiError } from "@/lib/api/api-error";
-import { formatDuration } from "@/lib/utils/format";
+import { formatDuration, formatPrice } from "@/lib/utils/format";
 
 const appointmentResolver = standardSchemaResolver(
   Schema.toStandardSchemaV1(appointmentFormSchema),
@@ -86,6 +97,7 @@ const draftKey = (draft: BookingDraft) =>
 type BookingDialogProps = {
   businessId: string;
   employees: readonly Employee[];
+  categories: readonly ServiceCategory[];
   services: readonly Service[];
   archivedServices: readonly Service[];
   draft: BookingDraft | undefined;
@@ -178,9 +190,72 @@ function EmployeeSelect({
   );
 }
 
+type ServiceGroup = { value: string; items: Service[] };
+
+function ServiceCombobox({
+  id,
+  groups,
+  value,
+  onChange,
+  invalid,
+}: {
+  id: string;
+  groups: ServiceGroup[];
+  value: string;
+  onChange: (id: string) => void;
+  invalid: boolean;
+}) {
+  const selected = groups.flatMap((group) => group.items).find((item) => item.id === value) ?? null;
+  const empty = groups.length === 0;
+  return (
+    <Combobox
+      items={groups}
+      value={selected}
+      onValueChange={(next: Service | null) => next && onChange(next.id)}
+      itemToStringLabel={(service: Service) => service.name}
+      isItemEqualToValue={(a: Service, b: Service) => a.id === b.id}
+    >
+      <ComboboxInput
+        id={id}
+        className="w-full"
+        placeholder={
+          empty ? "Aucune prestation pour ce collaborateur" : "Rechercher une prestation"
+        }
+        disabled={empty}
+        autoComplete="off"
+        aria-invalid={invalid}
+      />
+      <ComboboxContent>
+        <ComboboxEmpty>Aucune prestation ne correspond</ComboboxEmpty>
+        <ComboboxList>
+          {(group: ServiceGroup) => (
+            <ComboboxGroup key={group.value} items={group.items}>
+              <ComboboxLabel>{group.value}</ComboboxLabel>
+              <ComboboxCollection>
+                {(service: Service) => (
+                  <ComboboxItem key={service.id} value={service}>
+                    <span className="flex min-w-0 flex-1 items-baseline justify-between gap-3">
+                      <span className="truncate">{service.name}</span>
+                      <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+                        {formatDuration(service.durationMinutes)} ·{" "}
+                        {formatPrice(service.priceCents)}
+                      </span>
+                    </span>
+                  </ComboboxItem>
+                )}
+              </ComboboxCollection>
+            </ComboboxGroup>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  );
+}
+
 function AppointmentForm({
   businessId,
   employees,
+  categories,
   services,
   archivedServices,
   draft,
@@ -223,15 +298,18 @@ function AppointmentForm({
       (employee) =>
         (id === ANY_EMPLOYEE || employee.id === id) && employee.serviceIds.includes(serviceId),
     );
-  const serviceItems = [
+  const categoryNames = new Map(categories.map((category) => [category.id, category.name]));
+  const serviceGroups: ServiceGroup[] = [];
+  for (const service of [
     ...services,
     ...archivedServices.filter((service) => service.id === booking?.serviceId),
-  ]
-    .filter((service) => offers(employeeId, service.id))
-    .map((service) => ({
-      value: service.id,
-      label: `${service.name} · ${formatDuration(service.durationMinutes)}`,
-    }));
+  ]) {
+    if (!offers(employeeId, service.id)) continue;
+    const name = categoryNames.get(service.categoryId ?? "") ?? "Sans catégorie";
+    const group = serviceGroups.find((candidate) => candidate.value === name);
+    if (group) group.items.push(service);
+    else serviceGroups.push({ value: name, items: [service] });
+  }
 
   const onSubmit = form.handleSubmit(({ employeeId, customerId, customerPhone, note, ...values }) =>
     saveAppointment.mutate(
@@ -262,33 +340,13 @@ function AppointmentForm({
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor={field.name}>Prestation</FieldLabel>
-              <Select
-                items={serviceItems}
-                value={field.value || null}
-                onValueChange={(value) => value && field.onChange(value)}
-              >
-                <SelectTrigger
-                  id={field.name}
-                  className="w-full"
-                  disabled={serviceItems.length === 0}
-                  aria-invalid={fieldState.invalid}
-                >
-                  <SelectValue
-                    placeholder={
-                      serviceItems.length === 0
-                        ? "Aucune prestation pour ce collaborateur"
-                        : "Choisir une prestation"
-                    }
-                  />
-                </SelectTrigger>
-                <SelectContent alignItemWithTrigger={false} align="start" className="max-h-64">
-                  {serviceItems.map((item) => (
-                    <SelectItem key={item.value} value={item.value}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <ServiceCombobox
+                id={field.name}
+                groups={serviceGroups}
+                value={field.value}
+                onChange={field.onChange}
+                invalid={fieldState.invalid}
+              />
               <FieldError errors={[fieldState.error]} />
             </Field>
           )}
@@ -413,16 +471,16 @@ function AppointmentForm({
             </Field>
           )}
         />
-        {saveAppointment.isError && (
-          <FieldError>
-            {conflictMessage(
-              saveAppointment.error,
-              "appointment",
-              form.getValues("employeeId") === ANY_EMPLOYEE,
-            )}
-          </FieldError>
-        )}
       </FieldGroup>
+      {saveAppointment.isError && (
+        <FieldError>
+          {conflictMessage(
+            saveAppointment.error,
+            "appointment",
+            form.getValues("employeeId") === ANY_EMPLOYEE,
+          )}
+        </FieldError>
+      )}
       <DialogFooter>
         <DialogClose render={<Button variant="outline" size="lg" />}>Annuler</DialogClose>
         <Button type="submit" size="lg" disabled={saveAppointment.isPending}>
@@ -598,10 +656,10 @@ function BlockForm({
             </Field>
           )}
         />
-        {saveBlock.isError && (
-          <FieldError>{conflictMessage(saveBlock.error, wholeDay ? "day" : "break")}</FieldError>
-        )}
       </FieldGroup>
+      {saveBlock.isError && (
+        <FieldError>{conflictMessage(saveBlock.error, wholeDay ? "day" : "break")}</FieldError>
+      )}
       <DialogFooter>
         <DialogClose render={<Button variant="outline" size="lg" />}>Annuler</DialogClose>
         <Button type="submit" size="lg" disabled={saveBlock.isPending}>

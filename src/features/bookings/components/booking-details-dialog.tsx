@@ -212,9 +212,12 @@ function PaymentForm({
         <InputGroup>
           <InputGroupInput
             id="payment-amount"
+            type="number"
             inputMode="decimal"
+            min={0}
+            step={0.01}
             autoComplete="off"
-            className="font-mono tabular-nums"
+            className="[appearance:textfield] font-mono tabular-nums [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             value={amount}
             aria-invalid={touched && !valid}
             onChange={(event) => setAmount(event.target.value)}

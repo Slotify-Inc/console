@@ -188,6 +188,7 @@ export function PlanningBoard({ businesses, businessId, state, onChange }: Plann
       <BookingDialog
         businessId={businessId}
         employees={active}
+        categories={catalog.categories}
         services={services}
         archivedServices={catalog.archived}
         draft={draft}

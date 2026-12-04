@@ -221,10 +221,13 @@ function ServiceForm({ businessId, categories, service, categoryId, onDone }: Se
                   <Input
                     {...field}
                     id={field.name}
+                    type="number"
                     inputMode="decimal"
+                    min={0}
+                    step={0.01}
                     autoComplete="off"
                     placeholder="0"
-                    className="pr-8 font-mono tabular-nums"
+                    className="[appearance:textfield] pr-8 font-mono tabular-nums [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                     aria-invalid={fieldState.invalid}
                   />
                   <span
