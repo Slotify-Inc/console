@@ -202,7 +202,7 @@ export function PlanningGrid({
         )}
       </div>
 
-      <div className="grid w-full min-w-fit pb-4" style={{ gridTemplateColumns: template }}>
+      <div className="grid w-full min-w-fit" style={{ gridTemplateColumns: template }}>
         <div className="sticky left-0 z-20 bg-background" style={{ height }}>
           {[...hours, to].map((hour) => (
             <span
