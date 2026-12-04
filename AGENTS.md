@@ -98,7 +98,8 @@ create the subfolders a feature needs.
   it calls `POST /auth/refresh` and retries once. Refreshes are single-flight
   per tab and serialized across tabs with `navigator.locks`, re-reading the
   stored token first: the API rotates the refresh token and revokes the whole
-  session if an old one is replayed. A failed refresh clears the token.
+  session if an old one is replayed. Only a 401 from the refresh clears the token;
+  any other failure throws and keeps the session.
 - `useLogout` calls `POST /auth/logout` (revokes the session, clears the
   cookie), then clears the token and the query cache.
 - The signed-in user is `GET /users/me`, cached by `meQueryOptions()`

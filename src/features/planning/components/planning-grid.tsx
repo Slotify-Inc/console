@@ -302,7 +302,6 @@ export function PlanningGrid({
                     ...(isAppointment
                       ? {
                           borderColor: `color-mix(in oklab, ${employee.color} 45%, transparent)`,
-                          borderLeft: `3px solid ${employee.color}`,
                           backgroundColor: `color-mix(in oklab, ${employee.color} 14%, var(--background))`,
                         }
                       : BLOCK),
