@@ -202,14 +202,18 @@ export function PlanningGrid({
         )}
       </div>
 
-      <div className="grid w-full min-w-fit pt-3 pb-4" style={{ gridTemplateColumns: template }}>
+      <div className="grid w-full min-w-fit pb-4" style={{ gridTemplateColumns: template }}>
         <div className="sticky left-0 z-20 bg-background" style={{ height }}>
           {[...hours, to].map((hour) => (
             <span
               key={hour}
               className={cn(
                 "absolute right-2 font-mono text-[0.7rem] text-muted-foreground tabular-nums",
-                hour === to ? "-translate-y-full" : "-translate-y-1/2",
+                hour === from
+                  ? "translate-y-0.5"
+                  : hour === to
+                    ? "-translate-y-full"
+                    : "-translate-y-1/2",
                 nowTop !== undefined && Math.abs(y(hour * 60) - nowTop) < 12 && "invisible",
               )}
               style={{ top: (hour - from) * HOUR_HEIGHT }}
@@ -220,7 +224,7 @@ export function PlanningGrid({
           {nowTop !== undefined && (
             <span
               className="absolute right-1 -translate-y-1/2 rounded-full bg-primary px-1.5 py-px font-mono text-[0.65rem] font-medium text-primary-foreground tabular-nums"
-              style={{ top: nowTop }}
+              style={{ top: Math.max(nowTop, 9) }}
             >
               {formatTime(now)}
             </span>
