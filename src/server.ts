@@ -25,7 +25,13 @@ export default {
         new Request(request.url, { method: request.method, headers }),
         next,
       );
-      if (!response.ok || !new URL(request.url).pathname.startsWith("/assets/")) return response;
+      const { pathname } = new URL(request.url);
+      if (response.ok && pathname.endsWith(".webmanifest")) {
+        const manifest = new Response(response.body, response);
+        manifest.headers.set("content-type", "application/manifest+json");
+        return manifest;
+      }
+      if (!response.ok || !pathname.startsWith("/assets/")) return response;
       const cached = new Response(response.body, response);
       cached.headers.set("cache-control", "public, max-age=31536000, immutable");
       return cached;
