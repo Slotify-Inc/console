@@ -8,4 +8,5 @@ export const businessesQueryOptions = () =>
     queryFn: ({ signal }) => getBusinesses(signal),
   });
 
-export const useBusinesses = () => useSuspenseQuery(businessesQueryOptions());
+export const useBusinessId = () =>
+  useSuspenseQuery({ ...businessesQueryOptions(), select: (businesses) => businesses[0]?.id }).data;

@@ -1,16 +1,11 @@
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { BusinessLite } from "@/features/businesses/types/business.types";
 import type { Employee } from "@/features/employees/types/employee.types";
 import { MemberAvatar } from "@/features/planning/components/member-avatar";
-import { PlanningBusinessSelect } from "@/features/planning/components/planning-business-select";
 import type { PlanningView } from "@/features/planning/schemas/planning-search.schema";
 
 type PlanningToolbarProps = {
-  businesses: readonly BusinessLite[];
-  businessId: string;
-  onBusinessChange: (id: string) => void;
   view: PlanningView;
   onViewChange: ((view: PlanningView) => void) | undefined;
   label: string;
@@ -29,9 +24,6 @@ const CHIP =
   "shrink-0 rounded-full aria-pressed:border-transparent aria-pressed:bg-tint aria-pressed:font-medium aria-pressed:hover:bg-tint dark:aria-pressed:border-transparent dark:aria-pressed:bg-tint dark:aria-pressed:hover:bg-tint";
 
 export function PlanningToolbar({
-  businesses,
-  businessId,
-  onBusinessChange,
   view,
   onViewChange,
   label,
@@ -102,15 +94,6 @@ export function PlanningToolbar({
                 <TabsTrigger value="semaine">Semaine</TabsTrigger>
               </TabsList>
             </Tabs>
-          )}
-          {businesses.length > 1 && (
-            <div className="max-sm:order-first max-sm:w-full">
-              <PlanningBusinessSelect
-                businesses={businesses}
-                value={businessId}
-                onChange={onBusinessChange}
-              />
-            </div>
           )}
           <Button
             variant="outline"

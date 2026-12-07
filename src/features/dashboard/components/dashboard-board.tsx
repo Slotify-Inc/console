@@ -5,7 +5,6 @@ import { StatCard } from "@/components/common/stat-card";
 import { buttonVariants } from "@/components/ui/button";
 import { bookingsQueryOptions } from "@/features/bookings/hooks/use-bookings";
 import { useBusiness } from "@/features/businesses/hooks/use-business";
-import type { BusinessLite } from "@/features/businesses/types/business.types";
 import { useCatalog } from "@/features/catalog/hooks/use-catalog";
 import { customersQueryOptions } from "@/features/customers/hooks/use-customers";
 import { ActivityChart } from "@/features/dashboard/components/activity-chart";
@@ -18,17 +17,10 @@ import {
   dashboardRange,
 } from "@/features/dashboard/utils/dashboard.utils";
 import { useEmployees } from "@/features/employees/hooks/use-employees";
-import { PlanningBusinessSelect } from "@/features/planning/components/planning-business-select";
 import { formatTime, nowMinutesIn, todayIn } from "@/features/planning/utils/planning.utils";
 import { formatDuration, formatPrice } from "@/lib/utils/format";
 
-type DashboardBoardProps = {
-  businesses: readonly BusinessLite[];
-  businessId: string;
-  onBusinessChange: (id: string) => void;
-};
-
-export function DashboardBoard({ businesses, businessId, onBusinessChange }: DashboardBoardProps) {
+export function DashboardBoard({ businessId }: { businessId: string }) {
   const { data: business } = useBusiness(businessId);
   const { data: members } = useEmployees(businessId);
   const { data: catalog } = useCatalog(businessId);
@@ -60,20 +52,9 @@ export function DashboardBoard({ businesses, businessId, onBusinessChange }: Das
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        {businesses.length > 1 && (
-          <PlanningBusinessSelect
-            businesses={businesses}
-            value={businessId}
-            onChange={onBusinessChange}
-          />
-        )}
-        <Link
-          to="/businesses/$id"
-          params={{ id: businessId }}
-          className={buttonVariants({ variant: "outline" })}
-        >
+        <Link to="/business" className={buttonVariants({ variant: "outline" })}>
           <SettingsIcon data-icon="inline-start" />
-          Gérer {businesses.length > 1 ? "" : business.name}
+          Gérer {business.name}
         </Link>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
@@ -109,7 +90,6 @@ export function DashboardBoard({ businesses, businessId, onBusinessChange }: Das
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="grid lg:col-span-2">
           <TodayAgenda
-            businessId={businessId}
             appointments={stats.today}
             employees={new Map(members.map((member) => [member.id, member]))}
             serviceNames={serviceNames}

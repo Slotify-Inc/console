@@ -18,6 +18,7 @@ const MESSAGES: Record<string, string> = {
     "Ce collaborateur a des rendez-vous à venir : réassignez-les ou annulez-les d’abord.",
   BusinessHasUpcomingAppointmentsError:
     "Ce business a des rendez-vous à venir : annulez-les d’abord.",
+  BusinessAlreadyExistsError: "Cette instance a déjà un business.",
   BusinessNameTakenError: "Un business actif porte déjà ce nom : renommez-le avant de restaurer.",
   EmployeeNameTakenError:
     "Un collaborateur actif porte déjà ce nom : renommez-le avant de restaurer.",

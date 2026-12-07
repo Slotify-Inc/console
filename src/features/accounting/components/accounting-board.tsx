@@ -17,18 +17,15 @@ import {
 } from "@/features/bookings/components/booking-details-dialog";
 import type { Booking } from "@/features/bookings/types/booking.types";
 import { useBusiness } from "@/features/businesses/hooks/use-business";
-import type { BusinessLite } from "@/features/businesses/types/business.types";
 import { useCatalog } from "@/features/catalog/hooks/use-catalog";
 import { useEmployees } from "@/features/employees/hooks/use-employees";
-import { PlanningBusinessSelect } from "@/features/planning/components/planning-business-select";
 import { formatDate, formatTime, todayIn, toZoned } from "@/features/planning/utils/planning.utils";
 import { formatPrice } from "@/lib/utils/format";
 
 type AccountingBoardProps = {
-  businesses: readonly BusinessLite[];
   businessId: string;
   year: number | undefined;
-  onChange: (search: { business?: string; year?: number }) => void;
+  onChange: (search: { year?: number }) => void;
 };
 
 const sum = (months: readonly MonthRevenue[]): MonthRevenue =>
@@ -56,7 +53,6 @@ const sum = (months: readonly MonthRevenue[]): MonthRevenue =>
   );
 
 export function AccountingBoard({
-  businesses,
   businessId,
   year: requestedYear,
   onChange,
@@ -107,20 +103,13 @@ export function AccountingBoard({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        {businesses.length > 1 && (
-          <PlanningBusinessSelect
-            businesses={businesses}
-            value={businessId}
-            onChange={(id) => onChange({ business: id, year })}
-          />
-        )}
         <div className="flex items-center rounded-lg border p-0.5">
           <Button
             variant="ghost"
             size="icon"
             aria-label="Année précédente"
             disabled={year <= 2000}
-            onClick={() => onChange({ business: businessId, year: year - 1 })}
+            onClick={() => onChange({ year: year - 1 })}
           >
             <ChevronLeftIcon />
           </Button>
@@ -130,7 +119,7 @@ export function AccountingBoard({
             size="icon"
             aria-label="Année suivante"
             disabled={year >= currentYear}
-            onClick={() => onChange({ business: businessId, year: year + 1 })}
+            onClick={() => onChange({ year: year + 1 })}
           >
             <ChevronRightIcon />
           </Button>
@@ -209,7 +198,6 @@ export function AccountingBoard({
           navigate({
             to: "/planning",
             search: {
-              business: businessId,
               view: "jour",
               date: toZoned(booking.startsAt, business.timezone).date,
             },

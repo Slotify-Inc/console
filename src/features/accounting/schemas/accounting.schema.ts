@@ -52,7 +52,6 @@ const optional = <S extends Schema.Top>(schema: S) =>
 
 export const accountingSearchSchema = Schema.toStandardSchemaV1(
   Schema.Struct({
-    business: optional(Schema.String),
     year: optional(Schema.Int.check(Schema.isBetween({ minimum: 2000, maximum: 2100 }))),
   }),
 );

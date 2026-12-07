@@ -28,6 +28,9 @@ import { businessFormSchema } from "@/features/businesses/schemas/business.schem
 import type { Business } from "@/features/businesses/types/business.types";
 import { getErrorMessage, isApiError } from "@/lib/api/api-error";
 
+const isNameTaken = (error: unknown) =>
+  isApiError(error, 409) && error.code === "BusinessNameTakenError";
+
 const resolver = standardSchemaResolver(Schema.toStandardSchemaV1(businessFormSchema));
 
 type BusinessFormDialogProps = {
@@ -48,7 +51,9 @@ export function BusinessFormDialog({ business, trigger }: BusinessFormDialogProp
             {business ? "Modifier le business" : "Nouveau business"}
           </DialogTitle>
           <DialogDescription>
-            {business ? "Les changements sont visibles immédiatement." : "Le nom doit être unique."}
+            {business
+              ? "Les changements sont visibles immédiatement."
+              : "Vous pourrez le modifier à tout moment."}
           </DialogDescription>
         </DialogHeader>
         {/* Unmounted on close: the form starts fresh on every opening. */}
@@ -75,7 +80,7 @@ function BusinessForm({ business, onDone }: { business?: Business; onDone: () =>
         onDone();
       },
       onError: (error) => {
-        if (isApiError(error, 409)) {
+        if (isNameTaken(error)) {
           form.setError(
             "name",
             { message: "Un business porte déjà ce nom" },
@@ -130,7 +135,7 @@ function BusinessForm({ business, onDone }: { business?: Business; onDone: () =>
             </Field>
           )}
         />
-        {saveBusiness.isError && !isApiError(saveBusiness.error, 409) && (
+        {saveBusiness.isError && !isNameTaken(saveBusiness.error) && (
           <FieldError>{getErrorMessage(saveBusiness.error)}</FieldError>
         )}
       </FieldGroup>

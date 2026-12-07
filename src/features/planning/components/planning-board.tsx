@@ -8,7 +8,6 @@ import {
 import { useBookings } from "@/features/bookings/hooks/use-bookings";
 import type { Booking, BookingDraft } from "@/features/bookings/types/booking.types";
 import { useBusiness } from "@/features/businesses/hooks/use-business";
-import type { BusinessLite } from "@/features/businesses/types/business.types";
 import { useCatalog } from "@/features/catalog/hooks/use-catalog";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useEmployees } from "@/features/employees/hooks/use-employees";
@@ -27,20 +26,18 @@ import {
 } from "@/features/planning/utils/planning.utils";
 
 export type PlanningState = {
-  business?: string;
   view?: PlanningView;
   date?: string;
   employees?: readonly string[];
 };
 
 type PlanningBoardProps = {
-  businesses: readonly BusinessLite[];
   businessId: string;
   state: PlanningState;
   onChange: (next: PlanningState) => void;
 };
 
-export function PlanningBoard({ businesses, businessId, state, onChange }: PlanningBoardProps) {
+export function PlanningBoard({ businessId, state, onChange }: PlanningBoardProps) {
   const { data: business } = useBusiness(businessId);
   const { data: members } = useEmployees(businessId);
   const { data: catalog } = useCatalog(businessId);
@@ -138,9 +135,6 @@ export function PlanningBoard({ businesses, businessId, state, onChange }: Plann
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <PlanningToolbar
-        businesses={businesses}
-        businessId={businessId}
-        onBusinessChange={(id) => onChange({ business: id, view: state.view, date: state.date })}
         view={view}
         onViewChange={
           isMobile
@@ -169,7 +163,7 @@ export function PlanningBoard({ businesses, businessId, state, onChange }: Plann
       {shown.length === 0 ? (
         <EmptyState
           title="Aucun collaborateur actif"
-          description="Ajoutez des collaborateurs dans l'onglet Collaborateurs du business pour voir leur planning."
+          description="Ajoutez des collaborateurs dans l'onglet Collaborateurs de la page Business pour voir leur planning."
         />
       ) : (
         <PlanningGrid

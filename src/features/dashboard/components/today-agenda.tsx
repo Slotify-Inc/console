@@ -9,7 +9,6 @@ import { MemberAvatar } from "@/features/planning/components/member-avatar";
 import { formatTime, toZoned } from "@/features/planning/utils/planning.utils";
 
 type TodayAgendaProps = {
-  businessId: string;
   appointments: DashboardStats["today"];
   employees: ReadonlyMap<string, Employee>;
   serviceNames: ReadonlyMap<string, string>;
@@ -18,7 +17,6 @@ type TodayAgendaProps = {
 };
 
 export function TodayAgenda({
-  businessId,
   appointments,
   employees,
   serviceNames,
@@ -32,11 +30,7 @@ export function TodayAgenda({
         appointments.length === 0 ? "Aucun rendez-vous" : `${appointments.length} rendez-vous`
       }
       action={
-        <Link
-          to="/planning"
-          search={{ business: businessId }}
-          className={buttonVariants({ variant: "ghost", size: "sm" })}
-        >
+        <Link to="/planning" className={buttonVariants({ variant: "ghost", size: "sm" })}>
           Planning
           <ArrowRightIcon data-icon="inline-end" />
         </Link>
