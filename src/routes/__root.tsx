@@ -23,6 +23,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { title: "Slotify" },
       { name: "theme-color", content: "#111111" },
       { name: "description", content: DESCRIPTION },
+      { name: "robots", content: "noindex, nofollow" },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Slotify" },
       { property: "og:title", content: "Slotify · Console d’administration" },

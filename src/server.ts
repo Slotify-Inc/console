@@ -8,6 +8,16 @@ const staticFiles = serveStatic({ dir: fileURLToPath(new URL("../client", import
 
 export default {
   middleware: [
+    async (_request: Request, next: () => Response | Promise<Response>) => {
+      const response = await next();
+      const headers = new Headers(response.headers);
+      headers.set("x-robots-tag", "noindex, nofollow");
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      });
+    },
     async (request: Request, next: () => Response | Promise<Response>) => {
       const headers = new Headers(request.headers);
       headers.delete("accept-encoding");
