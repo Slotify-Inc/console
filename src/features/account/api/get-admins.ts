@@ -3,4 +3,4 @@ import { userSchema } from "@/features/auth/schemas/auth.schema";
 import { api } from "@/lib/api/client";
 
 export const getAdmins = (signal?: AbortSignal) =>
-  api.get("/auth/admins", { schema: Schema.Array(userSchema), signal });
+  api.get("/users/admins", { schema: Schema.Array(userSchema), signal });
